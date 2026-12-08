@@ -8,10 +8,27 @@ Versi yang sedang dipakai terlihat di judul jendela dan di
 samping logo "CuciFoto" (kiri atas).
 
 Cara update ke versi baru:
-  Ekstrak zip versi baru DI ATAS folder CuciFoto yang lama
-  (timpa file lama). Folder .venv tetap dipakai, tidak perlu
-  install ulang. Edit di folder foto kamu tetap aman.
+  Sejak v1.25: OTOMATIS. Setelah folder dihubungkan sekali
+  dengan "Hubungkan ke GitHub (sekali saja).bat", versi
+  terbaru diambil sendiri setiap CuciFoto dibuka.
+  (Cara lama: ekstrak zip versi baru di atas folder CuciFoto.)
+  Edit di folder foto kamu tetap aman.
 
+
+--------------------------------------------------------------
+v1.25  -  8 Desember 2026
+--------------------------------------------------------------
++ UPDATE OTOMATIS dari GitHub: setiap CuciFoto dibuka, versi
+  terbaru diambil sendiri (tidak perlu download & ekstrak zip
+  lagi). Library baru juga dipasang otomatis kalau dibutuhkan.
+  Kalau sedang offline, CuciFoto tetap terbuka seperti biasa.
++ "Hubungkan ke GitHub (sekali saja).bat": menghubungkan
+  folder CuciFoto ke repo GitHub (perlu Git for Windows).
+* Shortcut Desktop sekarang membuka CuciFoto lewat peluncur
+  (tanpa jendela cmd) sehingga ikut update otomatis. Jalankan
+  ulang "Buat shortcut di Desktop (Windows).bat" sekali.
+* Peluncur berjalan dari salinan sementara supaya aman saat
+  file peluncur itu sendiri ikut ter-update.
 
 --------------------------------------------------------------
 v1.24  -  8 Desember 2026

@@ -1,5 +1,10 @@
 #!/bin/bash
 cd "$(dirname "$0")"
+# update otomatis dari GitHub (kalau folder ini hasil git clone)
+if [ -d .git ] && command -v git >/dev/null 2>&1; then
+  echo "Memeriksa update CuciFoto..."
+  git pull --ff-only -q origin main || true
+fi
 if [ ! -d .venv ]; then
   echo "Menyiapkan CuciFoto pertama kali, tunggu sebentar..."
   python3 -m venv .venv

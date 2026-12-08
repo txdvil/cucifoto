@@ -1,4 +1,4 @@
-# CuciFoto v1.24
+# CuciFoto v1.25
 
 > "Cuci foto" — istilah lama dari zaman film: mencuci foto di kamar gelap. Aplikasi ini "mencuci" foto RAW mentah menjadi foto jadi.
 
@@ -22,6 +22,20 @@ CuciFoto berjalan **tanpa jendela cmd**. Jendela cmd hanya muncul sebentar saat 
 Kalau aplikasi tidak muncul atau ada error, jalankan `Mode debug (Windows).bat` supaya pesan error terlihat. Pesan juga dicatat di file `cucifoto.log`.
 
 Kalau jendela tidak muncul, app otomatis terbuka di browser. Bisa juga dipaksa: `python app.py --browser`.
+
+## Update otomatis (Windows)
+
+Sekali saja:
+1. Pasang **Git for Windows** dari https://git-scm.com/download/win (pilihan default).
+2. Jalankan **`Hubungkan ke GitHub (sekali saja).bat`** di folder CuciFoto. Kalau diminta, login dengan akun GitHub yang punya akses ke repo `txdvil/cucifoto`.
+3. Jalankan **`Buat shortcut di Desktop (Windows).bat`**.
+
+Setelah itu, setiap CuciFoto dibuka (lewat shortcut atau file Jalankan), versi terbaru diambil otomatis dari GitHub. Library baru juga dipasang kalau diperlukan. Kalau sedang offline, CuciFoto tetap terbuka dengan versi yang ada.
+
+## Untuk pengembang
+
+- Repo: https://github.com/txdvil/cucifoto (branch `main`).
+- Setiap rilis: naikkan `VERSION` di `app.py`, tambahkan catatan di `CATATAN UPDATE.txt`, lalu commit dengan pesan "vX.YY: ..." dan push ke `main`.
 
 ## Alur kerja
 

@@ -6,3 +6,4 @@
 *.html text eol=lf
 *.ico binary
 *.png binary
+*.vbs text eol=crlf
