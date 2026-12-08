@@ -1,0 +1,12 @@
+# lingkungan Python & cache
+.venv/
+__pycache__/
+*.pyc
+# log aplikasi
+cucifoto.log
+pilahfoto.log
+# data proyek / hasil di folder foto (kalau tidak sengaja ikut tersalin)
+.pilahfoto/
+Hasil CuciFoto/
+Hasil PilahFoto/
+*.zip

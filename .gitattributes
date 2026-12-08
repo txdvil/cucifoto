@@ -1,0 +1,8 @@
+# file Windows tetap CRLF supaya rapi di Notepad & bisa dijalankan
+*.bat text eol=crlf
+*.txt text eol=crlf
+*.command text eol=lf
+*.py text eol=lf
+*.html text eol=lf
+*.ico binary
+*.png binary

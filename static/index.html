@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>CuciFoto</title>
+<link rel="icon" type="image/png" href="/static/favicon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#141518; --panel:#1c1d21; --panel2:#24262b; --line:#2f3238; --text:#e8e8ea; --dim:#9a9ca3;
+  --accent:#f2b33d; --pick:#3ecf8e; --reject:#ef5b5b; --blue:#5aa9ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+select{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:#4a4e57}
+button.primary{background:var(--accent);color:#1a1405;border-color:var(--accent);font-weight:600}
+button.ghost{background:none}
+button:disabled{opacity:.45;cursor:default}
+input[type=text]{background:#101114;border:1px solid var(--line);border-radius:6px;padding:6px 9px;outline:none}
+input[type=text]:focus{border-color:var(--accent)}
+.app{display:grid;grid-template-rows:auto auto 1fr;height:100%}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.logo{font-weight:800;letter-spacing:.3px;font-size:15px;margin-right:6px}
+.logo span{color:var(--accent)}
+#folder{flex:1;min-width:140px}
+header button{white-space:nowrap;flex:none}
+.prog{width:110px;flex:none;height:6px;background:#0e0f11;border-radius:3px;overflow:hidden}
+.prog>div{height:100%;width:0;background:var(--accent);transition:width .3s}
+#progMsg{color:var(--dim);min-width:80px;max-width:230px;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toolbar{display:flex;align-items:center;gap:6px;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+.tabs{display:flex;gap:2px;background:#101114;border-radius:7px;padding:2px}
+.tabs button{border:none;background:none;padding:5px 8px;border-radius:5px;color:var(--dim)}
+.tabs button.on{background:var(--panel2);color:var(--text)}
+.tabs b{font-weight:600;color:var(--text);margin-left:4px}
+.sp{flex:1}
+main{display:grid;grid-template-columns:minmax(250px,1fr) minmax(380px,1.35fr) 340px;min-height:0}
+main.nogrid{grid-template-columns:1fr 340px}
+main.nogrid .gridwrap{display:none}
+#grid{overflow:auto;min-height:0;grid-auto-rows:max-content;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--thumb,210px),1fr));gap:12px;align-content:start}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;user-select:none;transition:border-color .12s,transform .12s,box-shadow .12s}
+.card:hover{border-color:#4a4e57;transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.card.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent),0 6px 18px rgba(0,0,0,.4)}
+.card.multi{box-shadow:0 0 0 2px var(--blue)}
+.card .ph{position:relative;padding-top:75%;background:#0b0c0e}
+.card .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.card.reject .ph img{opacity:.35;filter:grayscale(.8)}
+.card .score{position:absolute;top:7px;left:7px;font-size:11px;font-weight:700;padding:2px 7px;border-radius:20px;background:rgba(10,10,12,.72);backdrop-filter:blur(4px)}
+.score.hi{color:#7ef0b5}.score.mid{color:#ffd479}.score.lo{color:#ff9a9a}
+.flag{position:absolute;top:7px;right:7px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.flag.pick{background:var(--pick);color:#06210f}.flag.reject{background:var(--reject);color:#2a0606}
+.card .best{position:absolute;bottom:7px;left:7px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;background:rgba(90,169,255,.9);color:#071a30}
+.card .edited{position:absolute;bottom:7px;right:7px;font-size:10px;padding:2px 7px;border-radius:20px;background:rgba(10,10,12,.72);color:#ffe6a8}
+.card .meta{padding:6px 8px 7px}
+.card .l1{display:flex;align-items:center;gap:6px;font-size:11.5px}
+.card .name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#cfd0d4}
+.stars{color:var(--accent);letter-spacing:-1px;font-size:10.5px;white-space:nowrap}
+.card .l2{display:flex;gap:4px;margin-top:4px;height:17px;overflow:hidden}
+.chip{font-size:10px;padding:1px 6px;border-radius:20px;white-space:nowrap;background:#2a2c31;color:var(--dim)}
+.chip.bad{background:rgba(239,91,91,.15);color:#ff9a9a}
+.chip.dup{background:rgba(90,169,255,.15);color:#9fc9ff}
+.chip.ok{background:rgba(62,207,142,.12);color:#7ef0b5}
+aside{border-left:1px solid var(--line);background:var(--panel);overflow:auto;display:flex;flex-direction:column;min-height:0}
+.pv{position:relative;background:#0b0c0e;flex:1;min-height:0;overflow:hidden;cursor:zoom-in}
+.pv img{position:absolute;inset:0;margin:auto;max-width:calc(100% - 24px);max-height:calc(100% - 24px);display:block;box-shadow:0 4px 24px rgba(0,0,0,.5)}
+.pv img:not([src]),.pv img[src='']{display:none}
+#viewer{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;background:#0b0c0e;border-left:1px solid var(--line)}
+#viewer>.sec{background:var(--panel);border-top:1px solid var(--line);border-bottom:none}
+.vbar{display:flex;align-items:center;gap:4px;padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
+.vbar button{padding:4px 9px}
+#vPos{min-width:60px;text-align:center}
+.pv .lbl{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.7);padding:2px 7px;border-radius:4px;font-size:11px}
+.pv .spin{position:absolute;top:8px;right:8px;width:14px;height:14px;border:2px solid #555;border-top-color:var(--accent);border-radius:50%;animation:r 0.8s linear infinite;display:none}
+@keyframes r{to{transform:rotate(360deg)}}
+.sec{padding:12px 14px;border-bottom:1px solid var(--line)}
+.sec h4{margin:0 0 8px;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--dim);display:flex;align-items:center;gap:8px}
+.sec h4 .sp{flex:1}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.info{color:var(--dim);font-size:12px}
+.info b{color:var(--text)}
+.bigstars span{font-size:20px;cursor:pointer;color:#4a4d55}
+.bigstars span.on{color:var(--accent)}
+.sl{display:grid;grid-template-columns:92px 1fr 42px;align-items:center;gap:8px;margin:5px 0}
+.sl label{color:var(--dim)}
+.sl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim)}
+input[type=range]{width:100%;accent-color:var(--accent);height:4px}
+.switch{display:flex;align-items:center;gap:8px;cursor:pointer}
+.empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:80px 20px}
+.empty h2{color:var(--text);font-weight:600;margin:0 0 8px}
+#loupe{position:fixed;inset:0;background:rgba(8,8,10,.97);display:none;z-index:20;place-items:center}
+#loupe img{max-width:96vw;max-height:90vh}
+#loupe .bar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:10px;align-items:center;background:var(--panel);padding:6px 12px;border-radius:8px;border:1px solid var(--line)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:30}
+.modal .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;width:520px;max-width:94vw}
+.modal h3{margin:0 0 6px}
+.modal p{color:var(--dim);margin:0 0 12px}
+.modal .row{margin:8px 0}
+.modal input[type=text]{flex:1}
+.kbd{display:inline-block;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:11px;color:var(--dim);margin:0 1px}
+.help{color:var(--dim);font-size:11.5px;line-height:1.9}
+
+.toolbar>button{padding:6px 9px}
+#btnRefresh.has{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.ci{padding:7px 10px;border-radius:5px;cursor:pointer}
+#lens{position:absolute;display:none;width:260px;height:260px;border-radius:50%;overflow:hidden;pointer-events:none;z-index:4;
+  border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 10px 30px rgba(0,0,0,.6);background:#111}
+#lensImg{position:absolute;inset:0;background:#111 center/cover no-repeat}
+#lensLbl{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;font-size:11px;padding:1px 7px;border-radius:10px}
+#lensWait{position:absolute;inset:0;display:none;place-items:center;text-align:center;color:#ddd;font-size:12px;padding:40px;background:rgba(0,0,0,.55)}
+.pv.zooming,.pv.zooming img{cursor:none}
+#bZoom.on{border-color:var(--accent);color:var(--accent)}
+.ci:hover{background:var(--panel2)}
+.gridwrap{position:relative;min-height:0;display:flex;flex-direction:column}
+.gridwrap #grid{flex:1}
+#selbar{display:none;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 12px;background:#1f2a3a;border-top:1px solid #2f4566}
+#selbar b{color:#cfe3ff;margin-right:6px}
+#selbar select{padding:5px 6px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:#2a2c31;border:1px solid var(--line);padding:8px 14px;border-radius:8px;opacity:0;transition:.2s;pointer-events:none;z-index:50}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.card.multi .ph::after{content:'✓';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:var(--blue);color:#071a30;display:grid;place-items:center;font-weight:800;font-size:17px;box-shadow:0 2px 8px rgba(0,0,0,.5)}
+#cropOv{position:absolute;overflow:hidden;display:none;touch-action:none}
+#cropBox{position:absolute;border:1px solid #fff;box-shadow:0 0 0 9999px rgba(0,0,0,.6);cursor:move;
+  background-image:linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)),linear-gradient(rgba(255,255,255,.35),rgba(255,255,255,.35)),linear-gradient(90deg,rgba(255,255,255,.35),rgba(255,255,255,.35)),linear-gradient(90deg,rgba(255,255,255,.35),rgba(255,255,255,.35));
+  background-size:100% 1px,100% 1px,1px 100%,1px 100%;background-position:0 33.3%,0 66.6%,33.3% 0,66.6% 0;background-repeat:no-repeat}
+#cropBox i{position:absolute;width:14px;height:14px;background:var(--accent);border:2px solid #111;border-radius:3px}
+#cropBox i[data-h=tl]{left:-7px;top:-7px;cursor:nwse-resize}#cropBox i[data-h=tr]{right:-7px;top:-7px;cursor:nesw-resize}
+#cropBox i[data-h=bl]{left:-7px;bottom:-7px;cursor:nesw-resize}#cropBox i[data-h=br]{right:-7px;bottom:-7px;cursor:nwse-resize}
+.pv.cropping{cursor:default}
+.sw{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;position:relative}
+.sw.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.sw.none{background:conic-gradient(#888 0 25%,#ccc 0 50%,#888 0 75%,#ccc 0) 0 0/10px 10px}
+.pas.on,.tog.on{border-color:var(--accent);color:var(--accent)}
+input[type=color]{width:28px;height:26px;border:1px solid var(--line);border-radius:6px;background:none;padding:1px;cursor:pointer}
+.ok{color:var(--pick)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo" title="Lihat CATATAN UPDATE.txt untuk riwayat versi" style="display:flex;align-items:center;gap:7px"><img src="/static/icon.png" alt="" style="width:24px;height:24px"><span>Cuci<span>Foto</span></span> <small id="ver" style="font-weight:500;color:var(--dim);font-size:11px"></small></div>
+    <input id="folder" type="text" placeholder="Folder foto, mis. D:\Foto\Wedding Andi">
+    <button id="btnPick" class="ghost" title="Pilih folder">📁</button>
+    <button id="btnOpen" class="primary" title="Buka folder (proyek yang sudah ada dimuat apa adanya)">Buka</button>
+    <button id="btnRefresh" title="Tambahkan foto baru di folder (edit yang sudah ada tetap aman)">🔄 Perbarui</button>
+    <button id="btnRe" class="ghost" title="RESET: analisis ulang semua foto dari awal — semua edit, crop &amp; pick/reject dihapus" style="color:#ff9a9a">⟲ Reset</button>
+    <div class="prog"><div id="progBar"></div></div>
+    <div id="progMsg">Pilih folder untuk mulai</div>
+    <button id="bCancel" style="display:none;color:var(--reject)">✕ Batal</button>
+    <button id="bOpenOut" style="display:none" title="Buka folder hasil ekspor">📂 Buka folder</button>
+    <button id="bWm" title="Atur watermark">💧</button>
+    <button id="bExport" class="primary">Ekspor</button>
+  </header>
+  <div class="toolbar">
+    <button id="bUndo" title="Undo (Ctrl+Z)" disabled>↶</button>
+    <button id="bRedo" title="Redo (Ctrl+Shift+Z / Ctrl+Y)" disabled>↷</button>
+    <button id="bSelAll" title="Pilih semua foto di tampilan ini (Ctrl+A)">☑</button>
+    <div class="tabs" id="tabs">
+      <button data-f="all" class="on">Semua<b id="cAll">0</b></button>
+      <button data-f="pick">Pick<b id="cPick">0</b></button>
+      <button data-f="reject">Reject<b id="cRej">0</b></button>
+      <button data-f="dup">Duplikat<b id="cDup">0</b></button>
+      <button data-f="faces">Wajah<b id="cFace">0</b></button>
+      <button data-f="edited" title="Foto yang sudah diedit (warna, crop, pas foto, background, retouch, dll)">Diedit<b id="cEdit">0</b></button>
+    </div>
+    <div style="position:relative">
+      <input type="text" id="search" placeholder="🔍 Cari file (Ctrl+F)" style="width:135px;padding-right:24px" title="Pisahkan dengan koma atau spasi untuk mencari beberapa sekaligus, mis: 3542, 3548">
+      <span id="searchX" style="position:absolute;right:7px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--dim);display:none">✕</span>
+    </div>
+    <span id="searchN" class="info"></span>
+    <select id="sort" title="Urutkan" style="width:122px">
+      <option value="name">⇅ Nama</option>
+      <option value="score">⇅ Skor</option>
+      <option value="recent">⇅ Edit terbaru</option>
+    </select>
+    <input type="range" id="zoom" min="140" max="360" value="210" style="width:56px" title="Ukuran thumbnail">
+    <select id="thumbMode" title="Thumbnail: foto asli atau hasil edit" style="width:96px"><option value="orig">Asli</option><option value="edit">Hasil edit</option></select>
+    <div class="sp"></div>
+    <button id="bXmp" title="Baca rating & crop dari XMP Lightroom / Aftershoot">📥 XMP</button>
+    <button id="bAuto" title="Auto edit semua foto yang Pick">✨ Auto</button>
+    <button id="bRet" title="Retouch otomatis semua foto Pick yang ada wajah">🙂 Retouch</button>
+    <button id="bStyle" title="Belajar gaya edit dari foto hasil editmu">🎨 Gaya</button>
+
+  </div>
+  <main>
+    <div class="gridwrap">
+    <div id="selbar">
+      <b id="selCount">0 dipilih</b>
+      <button data-sa="pick" style="color:var(--pick)">✓ Pick</button>
+      <button data-sa="reject" style="color:var(--reject)">✕ Reject</button>
+      <select id="selRate"><option value="">★ Rating…</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+      <button data-sa="auto">✨ Auto edit</button>
+      <button data-sa="retouch">🙂 Retouch</button>
+      <button data-sa="straighten" title="Luruskan mata semua foto yang dipilih">📏 Luruskan mata</button>
+      <button data-sa="uniform" title="Pasang seragam template di foto yang dipilih">👔 Seragam</button>
+      <button data-sa="copy" title="Salin edit warna & retouch dari foto yang sedang dibuka">📋 Salin edit</button>
+      <button data-sa="crop" title="Salin crop/pas foto dari foto yang sedang dibuka (ikuti posisi wajah)">📐 Salin crop</button>
+      <button data-sa="export">💾 Ekspor</button>
+      <button data-sa="reset" class="ghost">↺ Reset edit</button>
+      <span class="sp"></span>
+      <button data-sa="clear" class="ghost">Batal pilih (Esc)</button>
+    </div>
+    <div id="grid"><div class="empty"><h2>Selamat datang 👋</h2>Masukkan folder berisi foto (JPEG atau RAW), lalu klik <b>Buka &amp; Analisis</b>.<br>CuciFoto akan menilai ketajaman, eksposur, mata tertutup, dan mengelompokkan foto duplikat.</div></div>
+    </div>
+    <section id="viewer">
+      <div class="vbar">
+        <button id="bGrid" class="ghost" title="Sembunyikan/tampilkan grid (G)">◧ Grid</button>
+        <span class="sp"></span>
+        <button id="vPrev" class="ghost" title="Foto sebelumnya (←)">‹</button>
+        <span id="vPos" class="info"></span>
+        <button id="vNext" class="ghost" title="Foto berikutnya (→)">›</button>
+        <span class="sp"></span>
+        <button id="bZoom" class="ghost" title="Kaca pembesar: cek detail/ketajaman hasil akhir resolusi penuh (Z). Scroll = ubah zoom">🔍 Zoom</button>
+        <button id="bExpOne" class="ghost" title="Ekspor foto ini saja (Ctrl+E)">💾 Ekspor foto ini</button>
+        <button id="bBefore2" class="ghost" title="Tahan untuk lihat sebelum (B)">Sebelum</button>
+        <button id="bFull" class="ghost" title="Layar penuh (Spasi)">⛶</button>
+      </div>
+      <div class="pv" id="pv"><div class="lbl" id="pvLbl">Sesudah</div><div class="spin" id="spin"></div><div id="slow" style="display:none;position:absolute;top:30px;right:8px;background:rgba(0,0,0,.75);padding:4px 9px;border-radius:6px;font-size:11.5px;color:#ddd;max-width:260px;z-index:3">Memproses… foto RAW dan model AI pertama kali bisa beberapa detik</div><img id="pvImg" alt=""><div id="lens"><div id="lensImg"></div><span id="lensLbl">100%</span><span id="lensWait">Memuat resolusi penuh…</span></div><div id="cropOv"><div id="cropBox"><i data-h="tl"></i><i data-h="tr"></i><i data-h="bl"></i><i data-h="br"></i></div></div></div>
+      <div class="sec">
+        <div class="row" style="justify-content:space-between">
+          <div class="bigstars" id="stars"></div>
+          <div class="row">
+            <button id="bPick" style="color:var(--pick)">✓ Pick <span class="kbd">P</span></button>
+            <button id="bRej" style="color:var(--reject)">✕ Reject <span class="kbd">X</span></button>
+          </div>
+        </div>
+        <div class="info" id="info" style="margin-top:8px">Belum ada foto dipilih</div>
+      </div>
+    </section>
+    <aside id="side">
+      <div class="sec">
+        <h4>Crop &amp; Pas Foto</h4>
+        <div class="row">
+          <button id="bCrop">✂ Crop</button>
+          <select id="cropRatio" title="Rasio crop">
+            <option value="free">Bebas</option><option value="orig">Asli</option><option value="1:1">1:1</option>
+            <option value="4:5">4:5 (IG)</option><option value="3:2">3:2</option><option value="16:9">16:9</option>
+            <option value="3:4">3:4</option><option value="2:3">2:3</option><option value="9:16">9:16</option>
+          </select>
+          <button id="bCropCancel" class="ghost" style="display:none">Batal</button>
+          <button id="bCropClear" class="ghost">Hapus crop</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <span class="info" style="width:62px">Luruskan</span>
+          <button id="stEyes" class="tog" title="Putar supaya kedua mata sejajar">👁 Mata</button>
+          <button id="stShoulders" class="tog" title="Putar supaya kedua bahu sejajar">🧍 Bahu</button>
+          <button id="stReset" class="ghost" title="Kembalikan ke 0°">0°</button>
+        </div>
+        <div class="sl" style="margin-top:4px"><label>Rotasi</label><input type="range" id="stAngle" min="-15" max="15" step="0.1"><output></output></div>
+        <div class="row" style="margin-top:10px">
+          <span class="info" style="width:62px">Pas foto</span>
+          <button class="pas" data-s="3x4">3×4</button><button class="pas" data-s="2x3">2×3</button><button class="pas" data-s="4x6">4×6</button>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <span class="info" style="width:62px">Background</span>
+          <button class="sw none" data-bg="" title="Asli (tidak diganti)"></button>
+          <button class="sw" data-bg="#D32F2F" style="background:#D32F2F" title="Merah"></button>
+          <button class="sw" data-bg="#1E5BC6" style="background:#1E5BC6" title="Biru"></button>
+          <button class="sw" data-bg="#FFFFFF" style="background:#FFFFFF" title="Putih"></button>
+          <button class="sw" data-bg="#9E9E9E" style="background:#9E9E9E" title="Abu-abu"></button>
+          <input type="color" id="bgCustom" value="#2e7d32" title="Warna lain">
+        </div>
+        <div class="row" style="margin-top:8px">
+          <span class="info" style="width:62px">Ukuran file</span>
+          <select id="pasNative" title="Resolusi hasil pas foto">
+            <option value="1">Resolusi asli (hanya rasio, tidak diperkecil)</option>
+            <option value="0">Ukuran cetak standar 600 DPI (mis. 709×945)</option>
+          </select>
+        </div>
+        <div class="info" id="pasInfo" style="margin-top:8px"></div>
+        <div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)">
+          <div class="row" style="justify-content:space-between">
+            <span class="info"><b style="color:var(--text)">👔 Seragam template</b></span>
+            <label class="switch"><input type="checkbox" id="uniOn"> Pakai di foto ini</label>
+          </div>
+          <div class="row" style="margin-top:8px;align-items:flex-start;gap:10px">
+            <img id="uniThumb" alt="" style="width:64px;height:64px;object-fit:contain;background:#0b0c0e;border-radius:6px;display:none">
+            <div style="flex:1">
+              <div class="info" id="uniInfo">Belum ada template. Buka foto siswa yang seragam &amp; dasinya paling rapi, lalu klik tombol di bawah.</div>
+              <div class="row" style="margin-top:6px">
+                <button id="uniMake">Jadikan pakaian foto ini template</button>
+                <button id="uniReload" class="ghost" style="display:none" title="Setelah 'Template Seragam.png' diedit (mis. papan nama dihapus)">🔄 Muat ulang file</button>
+              </div>
+            </div>
+          </div>
+          <div class="sl" id="uniCutRow" style="display:none;margin-top:6px"><label>Garis potong</label><input type="range" id="uniCut" min="-5" max="100"><output></output></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="bCropCopy" title="Pakai crop yang sama di foto lain">📋 Terapkan crop ke foto lain…</button>
+          <button id="bSaveOne">💾 Simpan foto ini</button>
+        </div>
+      </div>
+      <div class="sec">
+        <h4>Edit <span class="sp"></span>
+          <button id="bAutoOne" title="Auto edit foto ini (A)">✨ Auto</button>
+          <button id="bBefore" title="Tahan untuk lihat sebelum (B)">Sebelum</button>
+        </h4>
+        <label class="switch" id="camRow" style="display:none;margin-bottom:6px"><input type="checkbox" id="camLook"> RAW: warna seperti JPEG kamera</label>
+        <div id="sliders"></div>
+      </div>
+      <div class="sec">
+        <h4>Retouch wajah <span class="sp"></span>
+          <label class="switch"><input type="checkbox" id="rOn"> Aktif</label>
+        </h4>
+        <div class="sl"><label>Haluskan kulit</label><input type="range" id="rSmooth" min="0" max="100"><output></output></div>
+        <div class="sl"><label>Cerahkan mata</label><input type="range" id="rEyes" min="0" max="100"><output></output></div>
+        <label class="switch" style="margin-top:6px"><input type="checkbox" id="rBlem"> Hapus noda / jerawat kecil</label>
+        <div class="info" id="rInfo" style="margin-top:6px"></div>
+      </div>
+      <div class="sec">
+        <h4>Terapkan ke foto lain</h4>
+        <div class="row">
+          <button id="bCopySel">Salin ke yang ditandai</button>
+          <button id="bCopyPick">Salin ke semua Pick</button>
+          <button id="bReset" class="ghost">Reset</button>
+        </div>
+        <div class="help" style="margin-top:8px">Ctrl/⌘+klik untuk menandai beberapa foto.</div>
+      </div>
+      <div class="sec help">
+        <span class="kbd">←</span><span class="kbd">→</span> pindah foto ·
+        <span class="kbd">P</span> pick · <span class="kbd">X</span> reject ·
+        <span class="kbd">1</span>–<span class="kbd">5</span> bintang ·
+        <span class="kbd">A</span> auto edit · <span class="kbd">C</span> crop · <span class="kbd">B</span> sebelum ·
+        <span class="kbd">Spasi</span> layar penuh · <span class="kbd">Z</span> kaca pembesar · <span class="kbd">G</span> sembunyikan grid · <span class="kbd">Ctrl+E</span> ekspor foto ini · <span class="kbd">Ctrl+F</span> cari
+      </div>
+    </aside>
+  </main>
+</div>
+
+<div id="toast"></div>
+<div id="ctx" style="position:fixed;display:none;z-index:40;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:4px;min-width:190px;box-shadow:0 8px 24px rgba(0,0,0,.5)">
+  <div class="ci" data-c="export">💾 Ekspor foto ini</div>
+  <div class="ci" data-c="pick">✓ Pick</div>
+  <div class="ci" data-c="reject">✕ Reject</div>
+  <div class="ci" data-c="mark">☑ Pilih / batal pilih</div>
+</div>
+<div id="loupe"><img id="loupeImg" alt=""><div class="bar"><span id="loupeName"></span><span class="kbd">Esc</span> tutup</div></div>
+
+<div class="modal" id="mStyle"><div class="box">
+  <h3>🎨 Belajar gaya editmu</h3>
+  <p>Pilih folder berisi 10–50 foto yang <b>sudah kamu edit</b> (hasil ekspor Lightroom, dsb). CuciFoto akan meniru warna dan tonalnya, lalu menerapkannya ke foto Pick.</p>
+  <div class="row"><input type="text" id="styleFolder" placeholder="Folder contoh hasil edit"><button id="stylePick" class="ghost">📁</button></div>
+  <div class="sl"><label>Kekuatan gaya</label><input type="range" id="styleStr" min="0" max="100" value="60"><output>60</output></div>
+  <div class="info" id="styleInfo"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button data-close>Batal</button><button class="primary" id="styleGo">Pelajari &amp; terapkan</button></div>
+</div></div>
+
+<div class="modal" id="mWm"><div class="box">
+  <h3>💧 Watermark</h3>
+  <p>Dipasang di preview dan semua foto yang diekspor.</p>
+  <label class="switch"><input type="checkbox" id="wmOn"> Aktifkan watermark</label>
+  <div class="row"><input type="text" id="wmText" placeholder="Teks, mis. gwigwi.com atau © Nama Studio"><input type="color" id="wmColor" value="#ffffff" title="Warna teks"></div>
+  <div class="row"><input type="text" id="wmLogo" placeholder="Logo PNG transparan (opsional)"><button id="wmLogoPick" class="ghost">📁</button></div>
+  <div class="row"><label class="info" style="width:92px">Posisi</label>
+    <select id="wmPos">
+      <option value="br">Kanan bawah</option><option value="bc">Tengah bawah</option><option value="bl">Kiri bawah</option>
+      <option value="tr">Kanan atas</option><option value="tc">Tengah atas</option><option value="tl">Kiri atas</option>
+      <option value="c">Tengah</option><option value="tile">Berulang (anti-curi)</option><option value="full">Penuh — logo seluas foto, apa adanya</option>
+    </select></div>
+  <div class="info" id="wmFullInfo" style="display:none;margin:4px 0 6px">Mode Penuh: file logo (PNG transparan) dipasang menutupi seluruh foto, tanpa diubah. Cocok untuk watermark yang sudah dibuat sesuai rasio foto, misalnya 3×4. Teks tidak dipakai di mode ini.</div>
+  <div class="sl" id="wmSizeRow"><label>Ukuran</label><input type="range" id="wmSize" min="5" max="100"><output></output></div>
+  <div class="sl"><label>Transparansi</label><input type="range" id="wmOp" min="5" max="100"><output></output></div>
+  <label class="switch"><input type="checkbox" id="wmPas"> Pasang juga di pas foto</label>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button data-close class="primary">Selesai</button></div>
+</div></div>
+
+<div class="modal" id="mCrop"><div class="box">
+  <h3>📋 Terapkan crop ke foto lain</h3>
+  <p>Crop foto ini (<b id="ccSrc"></b>) dipakai sebagai patokan.</p>
+  <label class="switch"><input type="radio" name="ccMode" value="face" checked> <span><b>Ikuti posisi wajah</b> (disarankan): ukuran kepala dan posisinya sama di setiap foto, walaupun orangnya bergeser atau tinggi badannya beda.</span></label>
+  <label class="switch" style="margin-top:8px"><input type="radio" name="ccMode" value="exact"> <span><b>Posisi persis sama</b>: kotak crop di tempat yang sama. Cocok kalau kamera dan orangnya tidak bergeser.</span></label>
+  <div class="row" style="margin-top:12px"><label class="info" style="width:70px">Terapkan ke</label>
+    <select id="ccTarget"><option value="pick">Semua foto Pick</option><option value="marked">Foto yang ditandai (Ctrl/⌘+klik)</option><option value="all">Semua foto</option></select></div>
+  <label class="switch" style="margin-top:6px"><input type="checkbox" id="ccAll" checked> Salin juga ukuran pas foto, background, seragam, edit warna &amp; retouch</label>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button data-close>Batal</button><button class="primary" id="ccGo">Terapkan</button></div>
+</div></div>
+
+<div class="modal" id="mXmp"><div class="box">
+  <h3>📥 Impor dari XMP (Lightroom / Aftershoot)</h3>
+  <p id="xmpScan">Mencari file XMP…</p>
+  <label class="switch"><input type="checkbox" id="xmpRating" checked> Rating, Pick/Reject &amp; label warna</label>
+  <div class="row" style="margin:6px 0 0 26px"><label class="info">Foto dengan rating 0:</label>
+    <select id="xmpZero"><option value="keep">ikut penilaian CuciFoto</option><option value="reject">jadikan Reject</option></select></div>
+  <div class="info" style="margin:4px 0 8px 26px">Rating 1–5 = Pick dengan bintang itu · Rating −1 = Reject</div>
+  <label class="switch"><input type="checkbox" id="xmpCrop" checked> Crop &amp; sudut luruskan</label>
+  <div class="info" style="margin-top:10px">Edit yang sudah ada di CuciFoto untuk rating/crop akan ditimpa. Bisa dibatalkan dengan Undo (Ctrl+Z).<br>
+  Lightroom Classic: aktifkan <i>Automatically write changes into XMP</i> atau tekan Ctrl+S dulu supaya file XMP terisi.</div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button data-close>Batal</button><button class="primary" id="xmpGo">Impor</button></div>
+</div></div>
+
+<div class="modal" id="mSkip"><div class="box" style="width:640px">
+  <h3>File yang tidak dibaca</h3>
+  <p id="skipSum"></p>
+  <div id="skipList" style="max-height:340px;overflow:auto;font-size:12px;border:1px solid var(--line);border-radius:6px"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px">
+    <button id="skipRetry" title="Coba buka lagi file yang gagal (mis. setelah disalin ulang)">🔄 Coba buka lagi</button>
+    <button data-close class="primary">Tutup</button></div>
+</div></div>
+
+<div class="modal" id="mExport"><div class="box">
+  <h3>Ekspor foto</h3>
+  <p>Foto diproses dengan resolusi penuh lalu disimpan sebagai JPEG.</p>
+  <div class="row"><input type="text" id="expFolder" placeholder="Kosongkan = subfolder 'Hasil CuciFoto'"><button id="expPick" class="ghost">📁</button></div>
+  <div class="row" style="margin:6px 0"><label class="info" style="width:70px">Foto</label>
+    <select id="expScope">
+      <option value="current">Hanya foto yang sedang dibuka</option>
+      <option value="picks" selected>Semua foto Pick</option>
+      <option value="marked">Foto yang dipilih (Ctrl/Shift+klik)</option>
+      <option value="all">Semua foto (termasuk Reject)</option>
+    </select></div>
+  <div class="info" id="expWhat" style="margin-bottom:8px"></div>
+  <label class="switch" style="margin-top:6px"><input type="checkbox" id="expXmp"> Tulis rating &amp; label ke file .xmp (untuk Lightroom)</label>
+  <div class="row" style="margin-top:10px">
+    <label class="info">Ukuran</label>
+    <select id="expSize"><option value="0">Asli</option><option value="4000">Sisi panjang 4000px</option><option value="2048">2048px (web/IG)</option></select>
+    <label class="info">Kualitas</label>
+    <select id="expQ"><option>95</option><option selected>92</option><option>85</option></select>
+  </div>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button data-close>Batal</button><button class="primary" id="expGo">Mulai ekspor</button></div>
+</div></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const SLIDERS = [
+  ['exposure','Eksposur',-3,3,0.05],['contrast','Kontras',-100,100,1],['highlights','Highlight',-100,100,1],
+  ['shadows','Bayangan',-100,100,1],['temperature','Suhu',-100,100,1],['tint','Tint',-100,100,1],
+  ['vibrance','Vibrance',-100,100,1],['saturation','Saturasi',-100,100,1],['clarity','Kejernihan',-100,100,1],
+  ['sharpen','Ketajaman',0,150,1],
+  ['style_strength','Gaya saya',0,100,1],
+];
+const LABEL_COLORS = {red:'#ff6b6b', yellow:'#ffd43b', green:'#51cf66', blue:'#4dabf7', purple:'#b197fc', merah:'#ff6b6b', kuning:'#ffd43b', hijau:'#51cf66', biru:'#4dabf7', ungu:'#b197fc'};
+let skipped = [], ctxItem = null, lastExport = null;
+let uniMeta = null, pasNative = true;
+let thumbMode = 'orig', undoN = 0, redoN = 0, lastClicked = null;
+let wm = {}, pasSizes = {}, bgEngine = '';
+let items = [], view = [], cur = null, filter = 'all', marked = new Set(), busy = false, hasStyle = false;
+const isDesk = () => window.pywebview && window.pywebview.api;
+
+async function api(path, body){
+  const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok){ alert(j.error || 'Terjadi kesalahan'); throw new Error(j.error); }
+  return j;
+}
+async function pickInto(input){
+  if(isDesk()){ const f = await window.pywebview.api.pick_folder(); if(f) input.value = f; }
+  else alert('Di mode browser, ketik/tempel alamat folder secara manual.\n(Mode jendela desktop punya tombol pilih folder.)');
+}
+
+// ---------- state & polling ----------
+let lastTask = null, first = true;
+async function refresh(){
+  const s = await api('/api/state');
+  const p = s.progress;
+  $('#bCancel').style.display = p.task ? '' : 'none';
+  $('#camRow').style.display = s.has_raw ? '' : 'none'; $('#camLook').checked = s.camera_look;
+  $('#bUndo').disabled = !s.undo || !!p.task; $('#bRedo').disabled = !s.redo || !!p.task; undoN = s.undo; redoN = s.redo;
+  if(JSON.stringify(s.uniform) !== JSON.stringify(uniMeta)){ uniMeta = s.uniform; updateUniUI(); }
+  skipped = s.skipped || []; lastExport = s.last_export;
+  $('#btnRefresh').classList.toggle('has', !!s.changes);
+  $('#btnRefresh').textContent = s.changes ? `🔄 Perbarui (${s.changes} perubahan)` : '🔄 Perbarui';
+  $('#btnRefresh').style.display = s.folder && (s.items||[]).length ? '' : 'none';
+  $('#bOpenOut').style.display = (!p.task && lastExport && isDesk()) ? '' : 'none';
+  $('#progMsg').style.cursor = skipped.length ? 'pointer' : '';
+  $('#progMsg').title = skipped.length ? `${skipped.length} file dilewati — klik untuk detail` : '';
+  if(s.version){ $('#ver').textContent = 'v' + s.version; document.title = 'CuciFoto v' + s.version; }
+  busy = !!p.task; hasStyle = s.style; wm = s.watermark; pasSizes = s.pas_sizes; pasNative = s.pas_native; $('#pasNative').value = pasNative ? '1' : '0'; bgEngine = s.bg_engine;
+  $('#progBar').style.width = p.total ? (100*p.done/p.total)+'%' : (busy?'5%':'0');
+  $('#progMsg').textContent = busy ? `${p.message} ${p.done}/${p.total}${p.current ? ' · ' + p.current : ''}` : p.message;
+  if(s.folder && !$('#folder').value) $('#folder').value = s.folder;
+  document.querySelectorAll('.toolbar button, #btnOpen, #btnRe, #btnRefresh, #bCropCopy, #bSaveOne, #selbar button, #bExport, #bWm').forEach(b=>b.disabled = busy);
+  $('#bUndo').disabled = busy || !undoN; $('#bRedo').disabled = busy || !redoN;
+  const changed = !busy && lastTask;   // proses baru saja selesai
+  lastTask = p.task;
+  if(busy && !items.length) renderGrid();
+  if(changed || first){
+    first = false;
+    const prevCur = cur && cur.id;
+    items = s.items;
+    renderGrid();
+    if(prevCur!=null) select(items.find(i=>i.id===prevCur) || view[0]);
+    else if(view.length) select(view[0]);
+  }
+  setTimeout(refresh, busy ? 600 : 4000);
+}
+
+// ---------- grid ----------
+function counts(){
+  $('#cAll').textContent = items.length;
+  $('#cPick').textContent = items.filter(i=>i.status==='pick').length;
+  $('#cRej').textContent = items.filter(i=>i.status==='reject').length;
+  $('#cDup').textContent = items.filter(i=>i.group_size>1).length;
+  $('#cFace').textContent = items.filter(i=>i.faces>0).length;
+  $('#cEdit').textContent = items.filter(i=>i.edited).length;
+}
+function stars(n){ return '★'.repeat(n) + '☆'.repeat(5-n); }
+function cardHTML(it){
+  const sc = Math.round(it.score), cls = sc>=70?'hi':sc>=45?'mid':'lo';
+  const src = (thumbMode==='edit' && it.edited) ? `/api/thumb/${it.id}?edited=1&k=${it.ekey}` : `/api/thumb/${it.id}`;
+  const chips = it.reasons.filter(r=>r!=='duplikat').map(r=>`<span class="chip bad">${r}</span>`).join('')
+    + (it.group_size>1 ? `<span class="chip dup">${it.group_size} mirip</span>` : '')
+    + (it.pasfoto ? `<span class="chip ok">pas ${it.pasfoto.replace('x','×')}</span>` : '')
+    + (it.uniform ? '<span class="chip ok">seragam</span>' : '')
+    + (it.label ? `<span class="chip" style="color:${LABEL_COLORS[it.label.toLowerCase()]||'#ccc'}">● ${it.label}</span>` : '');
+  return `<div class="ph"><img loading="lazy" src="${src}" alt="">
+      <div class="score ${cls}">${sc}</div>
+      <div class="flag ${it.status}">${it.status==='pick'?'✓':'✕'}</div>
+      ${it.group_size>1 && it.group_best ? '<div class="best">★ terbaik</div>' : ''}
+      ${it.edited ? '<div class="edited">✎</div>' : ''}</div>
+    <div class="meta"><div class="l1"><span class="name" title="${it.name}">${it.name}</span><span class="stars">${stars(it.rating)}</span></div>
+    <div class="l2">${chips || '<span class="chip">tidak ada masalah</span>'}</div></div>`;
+}
+function renderGrid(){
+  counts();
+  const terms = $('#search').value.toLowerCase().split(/[\s,;]+/).filter(Boolean);
+  let v = items.filter(it => filter==='all' || (filter==='pick'&&it.status==='pick') || (filter==='reject'&&it.status==='reject')
+    || (filter==='dup'&&it.group_size>1) || (filter==='faces'&&it.faces>0) || (filter==='edited'&&it.edited));
+  if(terms.length) v = v.filter(it => { const n = it.name.toLowerCase(); return terms.some(t => n.includes(t)); });
+  $('#searchN').textContent = terms.length ? `${v.length} cocok` : '';
+  $('#searchX').style.display = terms.length ? '' : 'none';
+  if($('#sort').value==='score') v.sort((a,b)=>b.score-a.score);
+  else if($('#sort').value==='recent') v.sort((a,b)=>((b.edited?b.edited_at||1:0)-(a.edited?a.edited_at||1:0)) || a.name.localeCompare(b.name));
+  else if(filter==='dup') v.sort((a,b)=>a.group-b.group || b.score-a.score);
+  view = v;
+  const g = $('#grid');
+  if(!items.length){ if(!busy) return; g.innerHTML = '<div class="empty"><h2>Menganalisis…</h2>Tunggu sebentar, foto sedang dinilai.</div>'; return; }
+  if(!v.length){ g.innerHTML = '<div class="empty">Tidak ada foto di filter ini.</div>'; return; }
+  g.innerHTML = '';
+  for(const it of v){
+    const d = document.createElement('div');
+    d.className = 'card ' + it.status + (cur&&cur.id===it.id?' sel':'') + (marked.has(it.id)?' multi':'');
+    d.dataset.id = it.id;
+    d.innerHTML = cardHTML(it);
+    d.onclick = e => {
+      if(e.shiftKey && lastClicked!=null){
+        const a = view.findIndex(v=>v.id===lastClicked), b = view.findIndex(v=>v.id===it.id);
+        if(a>=0 && b>=0){ const [lo,hi] = a<b?[a,b]:[b,a]; for(let k=lo;k<=hi;k++) marked.add(view[k].id); refreshMarks(); return; }
+      }
+      lastClicked = it.id;
+      if(e.ctrlKey||e.metaKey){ marked.has(it.id)?marked.delete(it.id):marked.add(it.id); refreshMarks(); return; }
+      select(it);
+    };
+    d.ondblclick = () => openLoupe();
+    d.oncontextmenu = e => { e.preventDefault(); ctxItem = it; const m = $('#ctx'); m.style.display = 'block';
+      m.style.left = Math.min(e.clientX, innerWidth - 210) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - 160) + 'px'; };
+    g.appendChild(d);
+  }
+  refreshMarks();
+}
+function updateCard(it){
+  const d = document.querySelector(`.card[data-id="${it.id}"]`);
+  if(!d) return;
+  d.className = 'card ' + it.status + (cur&&cur.id===it.id?' sel':'') + (marked.has(it.id)?' multi':'');
+  d.innerHTML = cardHTML(it);
+  counts();
+}
+
+// ---------- detail ----------
+function buildSliders(){
+  $('#sliders').innerHTML = SLIDERS.map(([k,l,mn,mx,st])=>
+    `<div class="sl" id="row_${k}"><label>${l}</label><input type="range" data-k="${k}" min="${mn}" max="${mx}" step="${st}"><output></output></div>`).join('');
+  document.querySelectorAll('#sliders input').forEach(inp=>{
+    inp.oninput = () => { inp.nextElementSibling.textContent = inp.value; if(cur){ cur.params[inp.dataset.k] = +inp.value; queueSave({params:{[inp.dataset.k]:+inp.value}}); } };
+    inp.ondblclick = () => { inp.value = inp.dataset.k==='sharpen' ? 40 : 0; inp.oninput(); };
+  });
+}
+function select(it, keepPreview){
+  if(!it) return;
+  const prev = document.querySelector('.card.sel'); if(prev) prev.classList.remove('sel');
+  cur = it;
+  const d = document.querySelector(`.card[data-id="${it.id}"]`);
+  if(d){ d.classList.add('sel'); d.scrollIntoView({block:'nearest'}); }
+  document.querySelectorAll('#sliders input').forEach(inp=>{ inp.value = it.params[inp.dataset.k] ?? (inp.dataset.k==='sharpen' ? 40 : 0); inp.nextElementSibling.textContent = inp.value; });
+  $('#row_style_strength').style.display = hasStyle ? '' : 'none';
+  const r = it.retouch;
+  $('#rOn').checked = r.enabled; $('#rBlem').checked = r.blemish;
+  $('#rSmooth').value = r.smooth; $('#rEyes').value = r.eyes;
+  $('#rSmooth').nextElementSibling.textContent = r.smooth; $('#rEyes').nextElementSibling.textContent = r.eyes;
+  $('#rInfo').textContent = it.faces ? `${it.faces} wajah terdeteksi` : 'Tidak ada wajah terdeteksi di foto ini';
+  $('#stars').innerHTML = [1,2,3,4,5].map(n=>`<span data-n="${n}" class="${n<=it.rating?'on':''}">★</span>`).join('');
+  document.querySelectorAll('#stars span').forEach(s=>s.onclick=()=>setItem({rating:+s.dataset.n}));
+  const why = it.reasons.length ? it.reasons.join(', ') : 'tidak ada masalah terdeteksi';
+  $('#info').innerHTML = `<b>${it.name}</b><br>Skor <b>${Math.round(it.score)}</b> · ${it.status==='pick'?'<span style="color:var(--pick)">Pick</span>':'<span style="color:var(--reject)">Reject</span>'} · ${why}` +
+    (it.group_size>1 ? `<br>Grup duplikat berisi ${it.group_size} foto${it.group_best?' — ini yang terbaik':''}` : '') +
+    (it.edited && it.edited_at ? `<br><span style="color:var(--dim)">Terakhir diedit: ${relTime(it.edited_at)}</span>` : '') +
+    (it.cam_status==='gagal' ? `<br><span style="color:#ffd479">Warna kamera tidak bisa ditiru di foto ini — memakai warna RAW netral.</span>` :
+     it.cam_status!=null ? `<br><span style="color:var(--dim)">Warna RAW disamakan dengan JPEG kamera (selisih ${it.cam_status}).</span>` : '');
+  updatePasUI(); updatePos(); updateUniUI();
+  prefetchAround();
+  if(zoomOn) setZoom(true);
+  $('#stAngle').value = it.angle || 0; $('#stAngle').nextElementSibling.textContent = (it.angle||0).toFixed(1)+'°';
+  $('#stEyes').classList.toggle('on', it.straighten==='eyes'); $('#stShoulders').classList.toggle('on', it.straighten==='shoulders');
+  if(cropMode) exitCrop(false);
+  if(!keepPreview) loadPreview();
+}
+let pvToken = 0;
+function loadPreview(before){
+  if(!cur) return;
+  const t = ++pvToken, img = new Image();
+  $('#spin').style.display = 'block';
+  clearTimeout(window._slowT); window._slowT = setTimeout(()=>{ if(t===pvToken) $('#slow').style.display='block'; }, 1500);
+  img.onerror = () => { if(t===pvToken){ $('#spin').style.display='none'; $('#slow').style.display='none'; } };
+  img.onload = () => { if(t!==pvToken) return; $('#pvImg').src = img.src; $('#spin').style.display='none';
+    clearTimeout(window._slowT); $('#slow').style.display='none';
+    if(cropMode) requestAnimationFrame(setupCropOverlay);
+    if($('#loupe').style.display==='grid') $('#loupeImg').src = img.src; };
+  img.src = `/api/preview/${cur.id}?before=${before?1:0}&nocrop=${cropMode?1:0}&t=${Date.now()}`;
+  $('#pvLbl').textContent = before ? 'Sebelum' : 'Sesudah';
+}
+let saveTimer = null, pending = {};
+function queueSave(patch){
+  for(const k in patch){ pending[k] = typeof patch[k]==='object' ? {...(pending[k]||{}), ...patch[k]} : patch[k]; }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async ()=>{ const p = pending; pending = {}; const it = cur;
+    const res = await api('/api/item/'+it.id, p); syncUndo(res); Object.assign(it, res); updateCard(it); if(it===cur) loadPreview(); }, 220);
+}
+async function setItem(patch){
+  if(!cur) return;
+  const onlySR = Object.keys(patch).every(k=>k==='status'||k==='rating');
+  if(onlySR && marked.size){ return setMarked(patch); }
+  const res = await api('/api/item/'+cur.id, patch);
+  syncUndo(res); Object.assign(cur, res); updateCard(cur); select(cur, true);
+}
+function move(d){
+  if(!view.length) return;
+  const i = Math.max(0, Math.min(view.length-1, view.findIndex(v=>v.id===(cur&&cur.id)) + d));
+  select(view[i]);
+}
+
+// ---------- loupe ----------
+function openLoupe(){ if(!cur) return; $('#loupe').style.display='grid'; $('#loupeImg').src = $('#pvImg').src; $('#loupeName').textContent = cur.name; }
+function closeLoupe(){ $('#loupe').style.display='none'; }
+
+// ---------- events ----------
+buildSliders();
+$('#btnPick').onclick = () => pickInto($('#folder'));
+$('#btnOpen').onclick = async () => { items=[]; cur=null; marked.clear(); await api('/api/open',{folder:$('#folder').value}); renderGrid(); lastTask='open'; refresh(); };
+$('#btnRefresh').onclick = async () => { await api('/api/refresh', {}); lastTask = 'perbarui'; refresh(); };
+$('#btnRe').onclick = async () => { if(!confirm('RESET: analisis ulang semua foto dari awal?\n\nSemua edit, crop, pas foto, background dan status Pick/Reject di folder ini akan DIHAPUS.\n\nKalau hanya ingin menambahkan foto baru, pakai tombol 🔄 Perbarui.')) return;
+  items=[]; cur=null; await api('/api/open',{folder:$('#folder').value, reanalyze:true}); refresh(); };
+$('#folder').onkeydown = e => { if(e.key==='Enter') $('#btnOpen').click(); };
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on', x===b)); filter = b.dataset.f; renderGrid(); if(view.length && !view.includes(cur)) select(view[0]); };
+$('#sort').onchange = renderGrid;
+$('#thumbMode').onchange = e => { thumbMode = e.target.value; try{localStorage.setItem('thumbMode', thumbMode)}catch(_){} renderGrid(); };
+try{ const tm = localStorage.getItem('thumbMode'); if(tm){ thumbMode = tm; $('#thumbMode').value = tm; } }catch(_){}
+$('#zoom').oninput = e => document.documentElement.style.setProperty('--thumb', e.target.value+'px');
+$('#bPick').onclick = () => setItem({status:'pick'});
+$('#bRej').onclick = () => setItem({status:'reject'});
+$('#bAutoOne').onclick = async () => { if(!cur) return; await api('/api/bulk',{action:'auto', ids:[cur.id]}); lastTask='auto'; setTimeout(refresh, 700); };
+const bb = $('#bBefore');
+bb.onmousedown = () => loadPreview(true); bb.onmouseup = bb.onmouseleave = () => loadPreview(false);
+$('#pv').onclick = () => { if(!cropMode && !zoomOn) openLoupe(); };
+$('#loupe').onclick = closeLoupe;
+
+function retouchChange(){
+  if(!cur) return;
+  const r = {enabled:$('#rOn').checked, blemish:$('#rBlem').checked, smooth:+$('#rSmooth').value, eyes:+$('#rEyes').value};
+  $('#rSmooth').nextElementSibling.textContent = r.smooth; $('#rEyes').nextElementSibling.textContent = r.eyes;
+  cur.retouch = r; queueSave({retouch:r});
+}
+['#rOn','#rBlem'].forEach(s=>$(s).onchange = retouchChange);
+['#rSmooth','#rEyes'].forEach(s=>$(s).oninput = () => { if(!$('#rOn').checked) $('#rOn').checked = true; retouchChange(); });
+
+async function bulk(body){ await api('/api/bulk', body); lastTask = body.action; refresh(); }
+const pickIds = () => items.filter(i=>i.status==='pick').map(i=>i.id);
+$('#bAuto').onclick = () => bulk({action:'auto', ids:pickIds()});
+$('#bRet').onclick = () => bulk({action:'retouch', ids:pickIds()});
+$('#bCopySel').onclick = () => { if(!cur) return; if(!marked.size) return alert('Tandai dulu foto tujuan dengan Ctrl/⌘+klik.');
+  bulk({action:'copy', ids:[...marked], params:cur.params, retouch:cur.retouch}); };
+$('#bCopyPick').onclick = () => { if(!cur) return; bulk({action:'copy', ids:pickIds(), params:cur.params, retouch:cur.retouch}); };
+$('#bReset').onclick = () => { if(cur) bulk({action:'reset', ids:[cur.id]}); };
+
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick = () => b.closest('.modal').style.display='none');
+$('#bStyle').onclick = () => { $('#styleInfo').textContent = hasStyle ? 'Sudah ada gaya tersimpan untuk proyek ini — memilih folder baru akan menggantinya.' : ''; $('#mStyle').style.display='grid'; };
+$('#stylePick').onclick = () => pickInto($('#styleFolder'));
+$('#styleStr').oninput = e => e.target.nextElementSibling.textContent = e.target.value;
+$('#styleGo').onclick = async () => {
+  const f = $('#styleFolder').value.trim();
+  $('#styleGo').disabled = true; $('#styleInfo').textContent = 'Mempelajari…';
+  try{
+    if(f){ const r = await api('/api/style/learn',{folder:f}); $('#styleInfo').textContent = `Gaya dipelajari dari ${r.n} foto.`; }
+    else if(!hasStyle){ throw alert('Isi folder contoh dulu.'); }
+    await bulk({action:'style', ids:pickIds(), strength:+$('#styleStr').value});
+    $('#mStyle').style.display='none';
+  } finally { $('#styleGo').disabled = false; }
+};
+$('#bExport').onclick = () => openExport();
+$('#expPick').onclick = () => pickInto($('#expFolder'));
+function expIds(){
+  const sc = $('#expScope').value;
+  if(sc==='current') return cur ? [cur.id] : [];
+  if(sc==='marked') return [...marked];
+  if(sc==='picks') return pickIds();
+  return items.map(i=>i.id);
+}
+function updateExpWhat(){
+  const ids = expIds(), sc = $('#expScope').value;
+  $('#expWhat').innerHTML = sc==='current' ? (cur ? `Mengekspor <b>${cur.name}</b>` + (cur.pasfoto ? ` (pas foto ${cur.pasfoto.replace('x','×')})` : '') : 'Belum ada foto yang dibuka.')
+    : `${ids.length} foto akan diekspor.`;
+  $('#expGo').disabled = !ids.length;
+}
+$('#expScope').onchange = updateExpWhat;
+function openExport(scope){
+  if(scope) $('#expScope').value = scope;
+  else $('#expScope').value = marked.size ? 'marked' : 'picks';
+  updateExpWhat(); $('#mExport').style.display='grid';
+}
+$('#expGo').onclick = async () => {
+  const ids = expIds(); if(!ids.length) return;
+  await api('/api/export',{ids, dest:$('#expFolder').value, xmp:$('#expXmp').checked,
+    max_side:+$('#expSize').value, quality:+$('#expQ').value});
+  $('#mExport').style.display='none'; lastTask='ekspor'; refresh();
+};
+
+document.addEventListener('keydown', e => {
+  if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='f'){ e.preventDefault(); $('#search').focus(); $('#search').select(); return; }
+  if(e.target.tagName==='INPUT' && e.target.type==='text') return;
+  if(document.querySelector('.modal[style*="grid"]')) return;
+  const k = e.key.toLowerCase();
+  if((e.ctrlKey||e.metaKey) && k==='z'){ e.preventDefault(); doUndo(e.shiftKey); return; }
+  if((e.ctrlKey||e.metaKey) && k==='y'){ e.preventDefault(); doUndo(true); return; }
+  if((e.ctrlKey||e.metaKey) && k==='a'){ e.preventDefault(); selectAll(); return; }
+  if((e.ctrlKey||e.metaKey) && k==='e'){ e.preventDefault(); openExport('current'); return; }
+  if(e.ctrlKey||e.metaKey) return;
+  if(k==='arrowright'||k==='arrowdown'){ move(1); e.preventDefault(); }
+  else if(k==='arrowleft'||k==='arrowup'){ move(-1); e.preventDefault(); }
+  else if(k==='p'){ setItem({status:'pick'}); }
+  else if(k==='x'){ setItem({status:'reject'}); }
+  else if('12345'.includes(k) && k.length===1){ setItem({rating:+k}); }
+  else if(k==='a'){ $('#bAutoOne').click(); }
+  else if(k==='b' && !e.repeat){ loadPreview(true); }
+  else if(k===' '){ e.preventDefault(); $('#loupe').style.display==='grid' ? closeLoupe() : openLoupe(); }
+  else if(k==='escape'){ if($('#loupe').style.display==='grid') closeLoupe(); else if(cropMode) exitCrop(false); else if(marked.size){ marked.clear(); refreshMarks(); } }
+  else if(k==='enter' && cropMode){ exitCrop(true); }
+  else if(k==='c'){ $('#bCrop').click(); }
+  else if(k==='g'){ toggleGrid(); }
+  else if(k==='z'){ setZoom(!zoomOn); }
+});
+document.addEventListener('keyup', e => { if(e.key.toLowerCase()==='b') loadPreview(false); });
+
+// ---------- crop ----------
+let cropMode = false, ov = null, box = null, drag = null;
+const RATIO_OF_PAS = {'3x4':'3:4','2x3':'2:3','4x6':'2:3'};
+function cropR(){
+  const v = $('#cropRatio').value;
+  if(v==='free') return null;
+  if(v==='orig') return ov ? ov.w/ov.h : null;
+  const [a,b] = v.split(':').map(Number); return a/b;
+}
+function fitBox(r, inside){
+  const B = inside || {x:0,y:0,w:ov.w,h:ov.h};
+  if(!r) return {...B};
+  let w = B.w, h = w/r;
+  if(h > B.h){ h = B.h; w = h*r; }
+  return {x:B.x+(B.w-w)/2, y:B.y+(B.h-h)/2, w, h};
+}
+function setupCropOverlay(){
+  const img = $('#pvImg'), pv = $('#pv').getBoundingClientRect(), r = img.getBoundingClientRect();
+  ov = {x:r.left-pv.left, y:r.top-pv.top, w:r.width, h:r.height};
+  Object.assign($('#cropOv').style, {display:'block', left:ov.x+'px', top:ov.y+'px', width:ov.w+'px', height:ov.h+'px'});
+  if(!box){
+    box = cur.crop ? {x:cur.crop[0]*ov.w, y:cur.crop[1]*ov.h, w:cur.crop[2]*ov.w, h:cur.crop[3]*ov.h} : fitBox(cropR());
+  }
+  drawBox();
+}
+function drawBox(){ Object.assign($('#cropBox').style, {left:box.x+'px', top:box.y+'px', width:box.w+'px', height:box.h+'px'}); }
+function enterCrop(){
+  if(!cur) return;
+  setZoom(false);
+  cropMode = true; box = null;
+  $('#pv').classList.add('cropping');
+  $('#bCrop').textContent = '✓ Terapkan'; $('#bCrop').classList.add('primary');
+  $('#bCropCancel').style.display = '';
+  loadPreview();
+}
+async function exitCrop(apply){
+  const was = cropMode;
+  cropMode = false;
+  $('#cropOv').style.display = 'none';
+  $('#pv').classList.remove('cropping');
+  $('#bCrop').textContent = '✂ Crop'; $('#bCrop').classList.remove('primary');
+  $('#bCropCancel').style.display = 'none';
+  if(was && apply && box && ov){
+    const crop = [box.x/ov.w, box.y/ov.h, box.w/ov.w, box.h/ov.h].map(v=>Math.max(0, Math.min(1, v)));
+    const patch = {crop};
+    if(cur.pasfoto && RATIO_OF_PAS[cur.pasfoto] !== $('#cropRatio').value) patch.pasfoto = null;
+    await setItem(patch);
+  }
+  box = null;
+  if(was) loadPreview();
+}
+$('#bCrop').onclick = () => cropMode ? exitCrop(true) : enterCrop();
+$('#bCropCancel').onclick = () => exitCrop(false);
+$('#bCropClear').onclick = async () => { if(!cur) return; if(cropMode) await exitCrop(false); await setItem({crop:null, pasfoto:null}); loadPreview(); };
+$('#cropRatio').onchange = () => { if(cropMode && box){ box = fitBox(cropR(), box); drawBox(); } };
+$('#cropBox').onpointerdown = e => {
+  e.preventDefault(); e.stopPropagation();
+  const h = e.target.dataset.h;
+  drag = {h, sx:e.clientX, sy:e.clientY, b:{...box}};
+  if(h){ // titik jangkar = sudut seberang
+    drag.ax = h.includes('l') ? box.x+box.w : box.x;
+    drag.ay = h.includes('t') ? box.y+box.h : box.y;
+  }
+  $('#cropBox').setPointerCapture(e.pointerId);
+};
+$('#cropBox').onpointermove = e => {
+  if(!drag) return;
+  const dx = e.clientX-drag.sx, dy = e.clientY-drag.sy;
+  if(!drag.h){
+    box.x = Math.max(0, Math.min(ov.w-box.w, drag.b.x+dx));
+    box.y = Math.max(0, Math.min(ov.h-box.h, drag.b.y+dy));
+  } else {
+    const ovr = $('#cropOv').getBoundingClientRect();
+    const px = Math.max(0, Math.min(ov.w, e.clientX-ovr.left)), py = Math.max(0, Math.min(ov.h, e.clientY-ovr.top));
+    let w = Math.max(20, Math.abs(px-drag.ax)), h = Math.max(20, Math.abs(py-drag.ay));
+    const r = cropR();
+    if(r){ if(w/h > r) w = h*r; else h = w/r; }
+    const maxW = px < drag.ax ? drag.ax : ov.w-drag.ax, maxH = py < drag.ay ? drag.ay : ov.h-drag.ay;
+    if(w > maxW){ w = maxW; if(r) h = w/r; }
+    if(h > maxH){ h = maxH; if(r) w = h*r; }
+    box = {w, h, x: px < drag.ax ? drag.ax-w : drag.ax, y: py < drag.ay ? drag.ay-h : drag.ay};
+  }
+  drawBox();
+};
+$('#cropBox').onpointerup = () => { drag = null; };
+window.addEventListener('resize', () => { if(cropMode && box && ov){ const n=[box.x/ov.w,box.y/ov.h,box.w/ov.w,box.h/ov.h]; setupCropOverlay(); box={x:n[0]*ov.w,y:n[1]*ov.h,w:n[2]*ov.w,h:n[3]*ov.h}; drawBox(); } });
+
+// ---------- luruskan ----------
+async function straightenCur(mode){
+  if(!cur) return;
+  $('#spin').style.display = 'block';
+  try{ const res = await api('/api/straighten/'+cur.id, {mode}); syncUndo(res); Object.assign(cur, res); updateCard(cur); select(cur);
+       toast(mode==='none' ? 'Rotasi dikembalikan ke 0°' : `Diluruskan ${cur.angle.toFixed(1)}° (${mode==='eyes'?'mata':'bahu'})`); }
+  finally{ $('#spin').style.display = 'none'; }
+}
+$('#stEyes').onclick = () => straightenCur('eyes');
+$('#stShoulders').onclick = () => straightenCur('shoulders');
+$('#stReset').onclick = () => straightenCur('none');
+$('#stAngle').oninput = e => { if(!cur) return; const v = +e.target.value; e.target.nextElementSibling.textContent = v.toFixed(1)+'°'; cur.angle = v; queueSave({angle:v}); };
+$('#stAngle').ondblclick = () => straightenCur('none');
+
+$('#pasNative').onchange = async e => { pasNative = e.target.value === '1'; await api('/api/settings', {pas_native: pasNative}); updatePasUI(); };
+
+$('#bOpenOut').onclick = () => { if(lastExport && isDesk()) window.pywebview.api.open_folder(lastExport.dest, lastExport.file); };
+
+// ---------- cari & menu klik kanan ----------
+let searchT = null;
+$('#search').oninput = () => { clearTimeout(searchT); searchT = setTimeout(() => { renderGrid(); if(view.length && !view.includes(cur)) select(view[0]); }, 150); };
+$('#search').onkeydown = e => {
+  if(e.key==='Escape'){ $('#search').value=''; renderGrid(); $('#search').blur(); }
+  if(e.key==='Enter'){ if(view.length) select(view[0]); $('#search').blur(); }
+};
+$('#searchX').onclick = () => { $('#search').value=''; renderGrid(); };
+$('#bExpOne').onclick = () => openExport('current');
+document.addEventListener('click', e => { if(!e.target.closest('#ctx')) $('#ctx').style.display = 'none'; });
+document.querySelectorAll('#ctx .ci').forEach(el => el.onclick = async () => {
+  $('#ctx').style.display = 'none';
+  const it = ctxItem; if(!it) return;
+  const c = el.dataset.c;
+  if(c==='mark'){ marked.has(it.id) ? marked.delete(it.id) : marked.add(it.id); return refreshMarks(); }
+  select(it);
+  if(c==='export') return openExport('current');
+  if(c==='pick' || c==='reject'){ const m = new Set(marked); marked.clear(); await setItem({status:c}); m.forEach(x=>marked.add(x)); }
+});
+
+// ---------- file dilewati ----------
+$('#progMsg').onclick = () => {
+  if(!skipped.length) return;
+  $('#skipSum').innerHTML = `<b>${items.length}</b> foto dibaca, <b>${skipped.length}</b> file dilewati. File pendamping seperti .xmp tidak dihitung.`;
+  $('#skipRetry').style.display = skipped.some(s => /^(gagal|terlalu lama)/.test(s[1])) ? '' : 'none';
+  $('#skipList').innerHTML = skipped.map(([n,r]) => `<div style="display:flex;gap:10px;padding:5px 8px;border-bottom:1px solid var(--line)"><b style="min-width:180px;word-break:break-all">${n}</b><span style="color:var(--dim)">${r}</span></div>`).join('');
+  $('#mSkip').style.display = 'grid';
+};
+
+$('#skipRetry').onclick = async () => { $('#mSkip').style.display = 'none'; await api('/api/refresh', {retry:true}); lastTask = 'perbarui'; refresh(); };
+
+// ---------- XMP ----------
+$('#bXmp').onclick = async () => {
+  $('#mXmp').style.display = 'grid'; $('#xmpScan').textContent = 'Mencari file XMP…';
+  const s = await api('/api/xmp/scan');
+  $('#xmpScan').innerHTML = s.files ? `Ditemukan <b>${s.files}</b> foto dengan XMP — ${s.rating} berisi rating, ${s.crop} berisi crop.` :
+    'Tidak ada file XMP di folder ini. XMP harus bernama sama dengan fotonya (mis. DSC_0001.xmp) atau tertanam di JPEG.';
+  $('#xmpGo').disabled = !s.files;
+};
+$('#xmpGo').onclick = async () => {
+  $('#mXmp').style.display = 'none';
+  await api('/api/xmp/import', {rating:$('#xmpRating').checked, crop:$('#xmpCrop').checked, zero:$('#xmpZero').value});
+  lastTask = 'xmp'; refresh();
+};
+
+// ---------- seragam template ----------
+function updateUniUI(){
+  const has = !!uniMeta;
+  $('#uniThumb').style.display = has ? '' : 'none';
+  if(has) $('#uniThumb').src = '/api/uniform/preview?v=' + uniMeta.ver;
+  $('#uniCutRow').style.display = has ? '' : 'none';
+  if(has){ $('#uniCut').value = Math.round(uniMeta.cut*100); $('#uniCut').nextElementSibling.textContent = Math.round(uniMeta.cut*100)+'%'; }
+  $('#uniInfo').innerHTML = has ? `Template dari <b>${uniMeta.src}</b>. Kepala &amp; leher tetap asli, pakaian di bawah garis potong diganti. Perlu warna background.<br><span style="color:#ffd479">Papan nama ikut tersalin.</span> Edit file <b>Template Seragam.png</b> di folder foto (hapus papan nama, jangan ubah ukuran kanvas), lalu klik 🔄 Muat ulang file.` :
+    'Belum ada template. Buka foto siswa yang seragam &amp; dasinya paling rapi, lalu klik tombol di bawah.';
+  $('#uniMake').textContent = has ? 'Ganti template dengan foto ini' : 'Jadikan pakaian foto ini template';
+  $('#uniOn').disabled = !has;
+  $('#uniReload').style.display = has ? '' : 'none';
+  $('#uniOn').checked = !!(cur && cur.uniform);
+}
+$('#uniMake').onclick = async () => {
+  if(!cur) return;
+  if(!cur.bg && !confirm('Foto ini belum diganti background. Template tetap bisa dibuat, tapi hasil terbaik dari foto yang sudah rapi. Lanjut?')) return;
+  $('#uniMake').disabled = true; $('#uniMake').textContent = 'Membuat template… (beberapa detik)';
+  try{ uniMeta = await api('/api/uniform/template', {id:cur.id}); toast('Template seragam dibuat dari ' + cur.name); updateUniUI(); loadPreview(); }
+  finally{ $('#uniMake').disabled = false; updateUniUI(); }
+};
+$('#uniReload').onclick = async () => {
+  uniMeta = await api('/api/uniform/reload', {}); toast('Template seragam dimuat ulang'); updateUniUI(); loadPreview();
+  if(thumbMode==='edit') renderGrid();
+};
+$('#uniOn').onchange = async e => {
+  if(!cur) return;
+  if(e.target.checked && !cur.bg){ e.target.checked = false; return alert('Pilih warna background dulu. Pakaian lama perlu dihapus supaya tidak mengintip dari pinggir seragam.'); }
+  await setItem({uniform: e.target.checked}); loadPreview();
+};
+let cutTimer = null;
+$('#uniCut').oninput = e => {
+  e.target.nextElementSibling.textContent = e.target.value + '%';
+  clearTimeout(cutTimer);
+  cutTimer = setTimeout(async () => { uniMeta = await api('/api/uniform/settings', {cut: +e.target.value/100}); loadPreview(); }, 250);
+};
+
+// ---------- pas foto & background ----------
+function updatePasUI(){
+  if(!cur) return;
+  document.querySelectorAll('.pas').forEach(b=>b.classList.toggle('on', b.dataset.s===cur.pasfoto));
+  let match = false;
+  document.querySelectorAll('.sw').forEach(b=>{ const on = (b.dataset.bg||null) === (cur.bg||null); b.classList.toggle('on', on); match = match || on; });
+  $('#bgCustom').style.outline = (!match && cur.bg) ? '2px solid var(--accent)' : '';
+  if(!match && cur.bg) $('#bgCustom').value = cur.bg.toLowerCase();
+  if(cur.pasfoto){
+    $('#cropRatio').value = RATIO_OF_PAS[cur.pasfoto];
+    const [w,h] = pasSizes[cur.pasfoto] || [0,0];
+    const sizeTxt = pasNative ? 'resolusi asli hasil crop (tidak diperkecil)' : `${w}×${h} px · 600 DPI`;
+    $('#pasInfo').innerHTML = `Pas foto <b>${cur.pasfoto.replace('x','×')} cm</b> · rasio ${RATIO_OF_PAS[cur.pasfoto]} · ${sizeTxt} · JPG` +
+      (cur.pasfoto==='3x4' ? `<br><span class="ok">✓ Sesuai ketentuan SNPMB: rasio 3:4 portrait, ≥300×400 px, JPG${pasNative ? ' (cek ukuran file ≤ 10 MB)' : ' &lt; 10 MB'}</span>` : '') +
+      (cur.straighten==='eyes' ? `<br>Mata diluruskan otomatis (${(cur.angle||0).toFixed(1)}°).` : '') +
+      `<br>Posisi kurang pas? Klik <b>✂ Crop</b> untuk menggeser.` + (cur.bg ? '' : '<br>Tip: pilih warna background di atas.');
+  } else {
+    $('#pasInfo').innerHTML = cur.crop ? 'Foto ini sudah di-crop.' : '';
+  }
+  if(cur.bg) $('#pasInfo').innerHTML += `<br><span style="color:var(--dim)">Pemisah background: ${bgEngine}</span>`;
+}
+async function setBg(bg){
+  if(!cur) return;
+  $('#spin').style.display = 'block';
+  if(bg && !cur.bg) $('#pasInfo').innerHTML = 'Memisahkan orang dari background… (pertama kali bisa agak lama)';
+  await setItem({bg: bg || null}); loadPreview();
+}
+document.querySelectorAll('.sw').forEach(b => b.onclick = () => setBg(b.dataset.bg));
+$('#bgCustom').onchange = e => setBg(e.target.value.toUpperCase());
+document.querySelectorAll('.pas').forEach(b => b.onclick = async () => {
+  if(!cur) return;
+  if(cropMode) await exitCrop(false);
+  const res = await api('/api/pasfoto/'+cur.id, {size:b.dataset.s});
+  syncUndo(res); Object.assign(cur, res); updateCard(cur); select(cur);
+});
+$('#bSaveOne').onclick = async () => {
+  if(!cur) return;
+  const r = await api('/api/export', {ids:[cur.id], dest:'', quality:95});
+  lastTask = 'ekspor'; refresh();
+};
+
+// ---------- watermark ----------
+function fillWm(){
+  $('#wmOn').checked = wm.enabled; $('#wmText').value = wm.text||''; $('#wmLogo').value = wm.logo||'';
+  $('#wmPos').value = wm.position; $('#wmSize').value = wm.size; $('#wmOp').value = wm.opacity;
+  $('#wmColor').value = wm.color||'#ffffff'; $('#wmPas').checked = wm.pasfoto;
+  $('#wmSize').nextElementSibling.textContent = wm.size+'%'; $('#wmOp').nextElementSibling.textContent = wm.opacity+'%';
+  wmModeUI();
+}
+let wmTimer = null;
+function wmChange(){
+  const patch = {enabled:$('#wmOn').checked, text:$('#wmText').value, logo:$('#wmLogo').value.trim().replace(/^"|"$/g,''),
+    position:$('#wmPos').value, size:+$('#wmSize').value, opacity:+$('#wmOp').value, color:$('#wmColor').value, pasfoto:$('#wmPas').checked};
+  if((patch.text || patch.logo) && document.activeElement !== $('#wmOn') && !$('#wmOn').checked){ $('#wmOn').checked = patch.enabled = true; }
+  $('#wmSize').nextElementSibling.textContent = patch.size+'%'; $('#wmOp').nextElementSibling.textContent = patch.opacity+'%';
+  wmModeUI();
+  clearTimeout(wmTimer);
+  wmTimer = setTimeout(async () => { wm = await api('/api/watermark', patch); loadPreview(); }, 300);
+}
+function wmModeUI(){ const full = $('#wmPos').value === 'full';
+  $('#wmFullInfo').style.display = full ? '' : 'none'; $('#wmSizeRow').style.display = full ? 'none' : ''; }
+['#wmOn','#wmPas','#wmColor'].forEach(s => $(s).onchange = wmChange);
+$('#wmPos').onchange = () => { if($('#wmPos').value === 'full' && +$('#wmOp').value < 100){ $('#wmOp').value = 100; } wmChange(); };
+['#wmText','#wmLogo','#wmSize','#wmOp'].forEach(s => $(s).oninput = wmChange);
+$('#wmLogoPick').onclick = async () => {
+  if(isDesk()){ const f = await window.pywebview.api.pick_file(); if(f){ $('#wmLogo').value = f; wmChange(); } }
+  else alert('Di mode browser, tempel alamat file logo secara manual.');
+};
+$('#bWm').onclick = () => { fillWm(); $('#mWm').style.display = 'grid'; };
+
+// ---------- batal & pengaturan ----------
+$('#bCancel').onclick = async () => { $('#bCancel').disabled = true; await api('/api/cancel', {}); setTimeout(()=>$('#bCancel').disabled=false, 1500); };
+$('#camLook').onchange = async e => { await api('/api/settings', {camera_look:e.target.checked}); loadPreview(); };
+
+// ---------- salin crop ----------
+$('#bCropCopy').onclick = () => {
+  if(!cur) return;
+  if(!cur.crop) return alert('Crop dulu foto ini (tombol Pas Foto atau ✂ Crop), lalu terapkan ke foto lain.');
+  $('#ccSrc').textContent = cur.name + (cur.pasfoto ? ` · pas foto ${cur.pasfoto}` : '');
+  if(marked.size) $('#ccTarget').value = 'marked';
+  $('#mCrop').style.display = 'grid';
+};
+$('#ccGo').onclick = async () => {
+  const t = $('#ccTarget').value;
+  const ids = t==='pick' ? pickIds() : t==='marked' ? [...marked] : items.map(i=>i.id);
+  if(!ids.length) return alert(t==='marked' ? 'Belum ada foto yang ditandai.' : 'Tidak ada foto.');
+  $('#mCrop').style.display = 'none';
+  await bulk({action:'pascopy', source_id:cur.id, ids, mode:document.querySelector('input[name=ccMode]:checked').value, copy_all:$('#ccAll').checked});
+};
+
+// ---------- pilih banyak ----------
+function refreshMarks(){
+  document.querySelectorAll('.card').forEach(c => c.classList.toggle('multi', marked.has(+c.dataset.id)));
+  $('#selbar').style.display = marked.size ? 'flex' : 'none';
+  $('#selCount').textContent = `${marked.size} foto dipilih`;
+  $('#bSelAll').textContent = (marked.size && marked.size >= view.length) ? '☐' : '☑';
+}
+function selectAll(){
+  if(marked.size && marked.size >= view.length) marked.clear();
+  else view.forEach(v=>marked.add(v.id));
+  refreshMarks();
+}
+$('#bSelAll').onclick = selectAll;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), 2200); }
+function applyItems(list){
+  for(const u of list){ const it = items.find(i=>i.id===u.id); if(it){ Object.assign(it, u); updateCard(it); } }
+  if(cur) select(cur);
+}
+async function setMarked(patch){
+  const ids = [...marked];
+  const r = await api('/api/bulk', {action:'set', ids, ...patch});
+  applyItems(r.items); undoN++; $('#bUndo').disabled = false;
+  toast(`${ids.length} foto: ${patch.status ? (patch.status==='pick'?'Pick':'Reject') : patch.rating+' bintang'}`);
+}
+$('#selRate').onchange = e => { if(e.target.value) setMarked({rating:+e.target.value}); e.target.value = ''; };
+document.querySelectorAll('#selbar [data-sa]').forEach(b => b.onclick = async () => {
+  const ids = [...marked], a = b.dataset.sa;
+  if(a==='clear'){ marked.clear(); return refreshMarks(); }
+  if(a==='pick' || a==='reject') return setMarked({status:a});
+  if(a==='auto') return bulk({action:'auto', ids});
+  if(a==='retouch') return bulk({action:'retouch', ids});
+  if(a==='straighten') return bulk({action:'straighten', ids, mode:'eyes'});
+  if(a==='uniform'){ if(!uniMeta) return alert('Buat template seragam dulu (panel kanan → 👔 Seragam template).'); return bulk({action:'uniform', ids, on:true}); }
+  if(a==='reset'){ if(!confirm(`Reset semua edit di ${ids.length} foto?`)) return; return bulk({action:'reset', ids}); }
+  if(a==='copy'){ if(!cur) return; return bulk({action:'copy', ids, params:cur.params, retouch:cur.retouch}); }
+  if(a==='crop'){
+    if(!cur || !cur.crop) return alert('Buka satu foto yang sudah di-crop / dibuat pas foto, lalu klik ini.');
+    return bulk({action:'pascopy', source_id:cur.id, ids, mode:'face', copy_all:true});
+  }
+  if(a==='export'){ await api('/api/export', {ids, quality:92}); lastTask='ekspor'; refresh(); }
+});
+
+// ---------- undo / redo ----------
+function syncUndo(res){
+  if(res && '_undo' in res){ undoN = res._undo; redoN = res._redo; delete res._undo; delete res._redo;
+    $('#bUndo').disabled = busy || !undoN; $('#bRedo').disabled = busy || !redoN; }
+}
+async function doUndo(redo){
+  if(busy) return;
+  const r = await api('/api/undo', {redo:!!redo});
+  if(!r.ok){ toast(r.message); return; }
+  undoN = r.undo; redoN = r.redo;
+  $('#bUndo').disabled = !undoN; $('#bRedo').disabled = !redoN;
+  applyItems(r.items);
+  if(cur && r.ids.includes(cur.id)) loadPreview();
+  toast((redo ? 'Redo: ' : 'Undo: ') + r.label);
+}
+$('#bUndo').onclick = () => doUndo(false);
+$('#bRedo').onclick = () => doUndo(true);
+
+function relTime(t){
+  const s = Date.now()/1000 - t;
+  if(s < 60) return 'baru saja';
+  if(s < 3600) return Math.floor(s/60) + ' menit lalu';
+  if(s < 86400) return Math.floor(s/3600) + ' jam lalu';
+  const d = new Date(t*1000);
+  return d.toLocaleDateString('id-ID', {day:'numeric', month:'short'}) + ' ' + d.toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
+}
+
+// ---------- kaca pembesar ----------
+let zoomOn = false, zoomLevel = 1, lensReq = 0, lensBusy = false, lensPending = null, lensReady = {};
+const ZOOMS = [0.5, 1, 2, 3, 4];
+function setZoom(on){
+  zoomOn = on && !cropMode && !!cur;
+  $('#bZoom').classList.toggle('on', zoomOn);
+  $('#pv').classList.toggle('zooming', zoomOn);
+  if(!zoomOn) $('#lens').style.display = 'none';
+  else if(cur && !lensReady[cur.id + ':' + cur.ekey]) fetch('/api/zoom/prepare/' + cur.id, {method:'POST'}).catch(()=>{});
+}
+function lensFetch(cx, cy){
+  if(!cur) return;
+  if(lensBusy){ lensPending = [cx, cy]; return; }
+  lensBusy = true;
+  const key = cur.id + ':' + cur.ekey, t = ++lensReq;
+  if(!lensReady[key]) $('#lensWait').style.display = 'grid';
+  const img = new Image();
+  img.onload = img.onerror = () => {
+    lensBusy = false;
+    if(t === lensReq && img.naturalWidth){ $('#lensImg').style.backgroundImage = `url(${img.src})`; lensReady[key] = true; $('#lensWait').style.display = 'none'; }
+    if(lensPending){ const p = lensPending; lensPending = null; lensFetch(...p); }
+  };
+  img.src = `/api/zoom/${cur.id}?cx=${cx.toFixed(4)}&cy=${cy.toFixed(4)}&z=${zoomLevel}&s=260&k=${cur.ekey}`;
+}
+$('#pv').addEventListener('mousemove', e => {
+  if(!zoomOn) return;
+  const r = $('#pvImg').getBoundingClientRect(), pv = $('#pv').getBoundingClientRect();
+  const inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  const lens = $('#lens');
+  if(!inside){ lens.style.display = 'none'; return; }
+  lens.style.display = 'block';
+  lens.style.left = (e.clientX - pv.left - 130) + 'px';
+  lens.style.top = (e.clientY - pv.top - 130) + 'px';
+  lensFetch((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+});
+$('#pv').addEventListener('mouseleave', () => { $('#lens').style.display = 'none'; });
+$('#pv').addEventListener('wheel', e => {
+  if(!zoomOn) return;
+  e.preventDefault();
+  const i = ZOOMS.indexOf(zoomLevel);
+  zoomLevel = ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, i + (e.deltaY < 0 ? 1 : -1)))];
+  $('#lensLbl').textContent = Math.round(zoomLevel * 100) + '%';
+  $('#pv').dispatchEvent(new MouseEvent('mousemove', {clientX: e.clientX, clientY: e.clientY}));
+}, {passive: false});
+$('#bZoom').onclick = () => setZoom(!zoomOn);
+
+// ---------- prefetch ----------
+let pfTimer = null;
+function prefetchAround(){
+  clearTimeout(pfTimer);
+  pfTimer = setTimeout(() => {
+    const i = view.findIndex(v=>cur && v.id===cur.id); if(i<0) return;
+    const ids = [view[i+1], view[i-1], view[i+2]].filter(Boolean).map(v=>v.id);
+    if(ids.length) fetch('/api/prefetch', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ids})}).catch(()=>{});
+  }, 400);
+}
+
+// ---------- viewer ----------
+function toggleGrid(){ $('main').classList.toggle('nogrid'); try{localStorage.setItem('nogrid', $('main').classList.contains('nogrid')?'1':'')}catch(_){}
+  if(cropMode) requestAnimationFrame(setupCropOverlay); }
+$('#bGrid').onclick = toggleGrid;
+try{ if(localStorage.getItem('nogrid')) $('main').classList.add('nogrid'); }catch(_){}
+$('#vPrev').onclick = () => move(-1);
+$('#vNext').onclick = () => move(1);
+$('#bFull').onclick = openLoupe;
+const bb2 = $('#bBefore2');
+bb2.onmousedown = () => loadPreview(true); bb2.onmouseup = bb2.onmouseleave = () => loadPreview(false);
+function updatePos(){ const i = view.findIndex(v=>cur&&v.id===cur.id); $('#vPos').textContent = i>=0 ? `${i+1} / ${view.length}` : ''; }
+
+refresh();
+</script>
+</body>
+</html>

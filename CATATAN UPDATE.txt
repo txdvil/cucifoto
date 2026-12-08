@@ -1,0 +1,329 @@
+==============================================================
+  CUCIFOTO - CATATAN UPDATE (RIWAYAT VERSI)
+  (sebelum v1.24 bernama PilahFoto)
+  Aplikasi culling, auto edit, retouch & pas foto
+==============================================================
+
+Versi yang sedang dipakai terlihat di judul jendela dan di
+samping logo "CuciFoto" (kiri atas).
+
+Cara update ke versi baru:
+  Ekstrak zip versi baru DI ATAS folder CuciFoto yang lama
+  (timpa file lama). Folder .venv tetap dipakai, tidak perlu
+  install ulang. Edit di folder foto kamu tetap aman.
+
+
+--------------------------------------------------------------
+v1.24  -  8 Desember 2026
+--------------------------------------------------------------
+* Ganti nama: PilahFoto -> CuciFoto ("cuci foto", istilah
+  lama dari zaman film: mencuci foto di kamar gelap).
++ Ikon aplikasi baru: foto dijemur dengan jepitan di bawah
+  lampu merah kamar gelap (latar kuning). Tampil di jendela,
+  taskbar, shortcut Desktop, dan header aplikasi.
+* File peluncur: "Jalankan CuciFoto (Windows).bat"; file
+  dengan nama lama dihapus otomatis saat pertama dijalankan.
+* "Buat shortcut di Desktop" membuat ikon CuciFoto dan
+  menghapus shortcut PilahFoto yang lama.
+* Folder hasil ekspor default: "Hasil CuciFoto".
+- Data proyek di folder foto (.pilahfoto) tetap dipakai, jadi
+  semua edit lama tetap terbaca.
++ Kode & riwayat update kini juga tersimpan di repo GitHub.
+
+--------------------------------------------------------------
+v1.23  -  8 Desember 2026
+--------------------------------------------------------------
++ Kaca pembesar (tombol "Zoom" di atas preview, atau Z):
+  arahkan mouse ke preview untuk melihat detail di lensa
+  bulat. Yang tampil adalah HASIL EKSPOR yang sebenarnya
+  dalam resolusi penuh (warna, background, crop, ketajaman,
+  watermark), jadi bisa dipakai untuk cek ketajaman, noise,
+  dan tepi rambut sebelum ekspor.
++ Scroll mouse di atas preview = ubah zoom: 50%, 100%
+  (1 piksel foto = 1 piksel layar), 200%, 300%, 400%.
+- Zoom pertama tiap foto butuh beberapa detik (foto RAW
+  diproses resolusi penuh, mis. ±5-9 detik); setelah itu
+  instan. Setelah mengubah edit, hasilnya dihitung ulang.
+
+--------------------------------------------------------------
+v1.22  -  8 Desember 2026
+--------------------------------------------------------------
+! Perbaikan: hasil ekspor RAW kurang tajam dibanding saat
+  RAW dilihat di Lightroom/Aftershoot/kamera. Penyebab:
+  pembaca RAW (LibRaw) tidak menajamkan sama sekali,
+  sedangkan Lightroom & kamera selalu menambah "capture
+  sharpening" (default Lightroom: Sharpening 40).
++ Slider baru "Ketajaman" (0-150, default 40) di bagian
+  Edit. Penajaman hanya di tepi/detail (mata, rambut, kain);
+  area halus seperti kulit tidak ikut berbintik.
+  Klik dua kali slider = kembali ke 40.
+* Semua foto (termasuk yang sudah diedit) otomatis memakai
+  Ketajaman 40. Auto edit tidak mengubah nilai Ketajaman.
+* Luruskan/rotasi memakai interpolasi Lanczos: foto yang
+  diluruskan tidak lagi jadi lebih lembut.
+- Hasil terukur pada foto uji: detail area mata naik ±65%
+  tanpa menambah noise di kulit.
+- Foto yang sudah diekspor perlu diekspor ulang.
+
+--------------------------------------------------------------
+v1.21  -  8 Desember 2026
+--------------------------------------------------------------
+! Perbaikan: beberapa foto gagal dianalisis dengan error
+  "cascadedetect.hpp ... Assertion" (mis. DSC_3548.NEF,
+  DSC_3555.NEF). Penyebab: pendeteksi wajah dipakai
+  bersamaan oleh beberapa proses paralel, padahal OpenCV
+  tidak mendukung itu. Bisa juga menyebabkan aplikasi macet
+  atau crash. Sekarang setiap proses memakai pendeteksinya
+  sendiri secara bergiliran.
+* Deteksi wajah/mata yang gagal tidak lagi menggagalkan
+  analisis seluruh foto (foto tetap masuk, hanya tanpa info
+  wajah).
+* Pesan error lebih tepat: tidak lagi selalu menyebut "file
+  RAW rusak" untuk masalah yang bukan dari filenya.
++ File yang gagal dibuka di versi sebelumnya otomatis dicoba
+  lagi setelah update (cukup klik Perbarui).
++ Tombol "Coba buka lagi" di daftar file yang dilewati.
+
+--------------------------------------------------------------
+v1.20  -  8 Desember 2026
+--------------------------------------------------------------
+! Perbaikan: "Perbarui" bisa lama sekali / tertahan di 0/N.
+  Penyebab: file yang dulu gagal dibuka tidak dicatat,
+  sehingga setiap Perbarui dianggap "foto baru" dan dicoba
+  lagi; kalau ada file yang macet, prosesnya menunggu tanpa
+  batas.
+* File yang gagal dibuka sekarang dicatat dan tidak dicoba
+  lagi, kecuali filenya berubah (mis. selesai disalin ulang).
++ Batas waktu 2 menit per file: file yang macet (rusak,
+  sangat besar, atau drive lambat) dilewati otomatis, dan
+  proses lanjut ke file berikutnya.
++ Nama file yang sedang diproses tampil di progress bar.
+- Pertama kali Perbarui setelah update, file-file yang dulu
+  gagal masih dicoba sekali lagi untuk dicatat. Setelah itu
+  tidak lagi.
+
+--------------------------------------------------------------
+v1.19  -  8 Desember 2026
+--------------------------------------------------------------
+! Perbaikan: bercak krem/kehijauan datar di bagian wajah yang
+  terang (dahi, pipi, hidung) setelah eksposur dinaikkan
+  (termasuk lewat Auto edit). Penyebab: rumus pengaman
+  highlight membuat warna merah di bagian paling terang malah
+  turun. Sekarang bagian terang dilembutkan tanpa mengubah
+  rona kulit, dan tidak ada lagi bagian terang yang jadi gelap.
+* Thumbnail "Hasil edit" dibuat ulang otomatis dengan rumus
+  baru.
+- Foto yang sudah diekspor dengan versi lama perlu diekspor
+  ulang supaya bercaknya hilang.
+
+--------------------------------------------------------------
+v1.18  -  8 Desember 2026
+--------------------------------------------------------------
++ Filter "Diedit": hanya menampilkan foto yang sudah diedit
+  (warna, crop, pas foto, background, luruskan, retouch,
+  seragam, dll).
++ Urutan "Edit terbaru": foto yang paling baru diedit di
+  paling atas. Mengubah Pick/Reject/bintang tidak dihitung
+  sebagai edit.
++ Info "Terakhir diedit: 5 menit lalu" di bawah preview.
+* Pilihan urutan disingkat (Nama / Skor / Edit terbaru)
+  supaya toolbar tetap satu baris.
+- Foto yang diedit dengan versi sebelum v1.18 belum punya
+  catatan waktu; foto itu tetap muncul di filter "Diedit"
+  tapi diurutkan di bawah foto yang diedit sesudah update.
+
+--------------------------------------------------------------
+v1.17  -  8 Desember 2026
+--------------------------------------------------------------
++ Tombol "Perbarui": menambahkan foto baru di folder TANPA
+  mereset edit. Hanya foto baru yang dianalisis; foto yang
+  dihapus dari folder dikeluarkan dari daftar; file yang dulu
+  gagal dibuka dicoba lagi.
++ Tombol "Perbarui" menyala otomatis, mis. "Perbarui
+  (3 perubahan)", kalau ada foto yang ditambah/dihapus.
+* Tombol "Buka & Analisis" jadi "Buka"; tombol reset (dulu
+  ikon panah melingkar) jadi "Reset" dengan peringatan jelas
+  bahwa semua edit akan dihapus.
+* Header dirapikan supaya muat satu baris.
++ Nomor versi di judul jendela & header, dan file catatan
+  update ini.
+
+--------------------------------------------------------------
+v1.16  -  8 Desember 2026
+--------------------------------------------------------------
++ Ekspor satu foto: tombol "Ekspor foto ini" di atas preview,
+  klik kanan foto di grid -> "Ekspor foto ini", atau Ctrl+E.
++ Jendela Ekspor punya pilihan: foto yang sedang dibuka /
+  semua Pick / foto yang dipilih / semua foto.
++ Tombol "Buka folder" setelah ekspor (file hasil langsung
+  tersorot kalau hanya satu foto).
++ Menu klik kanan di grid: ekspor, Pick, Reject, pilih.
++ Pencarian nama file (Ctrl+F). Bisa beberapa sekaligus,
+  dipisah koma/spasi, mis: 3542, 3548
+* Toolbar dipadatkan supaya tetap satu baris di layar 1366px.
+
+--------------------------------------------------------------
+v1.15  -  8 Desember 2026
+--------------------------------------------------------------
++ Laporan file yang tidak dibaca: klik tulisan di samping
+  progress bar untuk melihat nama file dan alasannya
+  (format tidak didukung, RAW rusak/terpotong, dll).
++ Dukungan foto HEIC (iPhone), dipasang otomatis.
++ Ekstensi JPEG tambahan (.jpe, .jfif).
+* File pendamping (.xmp dll) tidak dihitung sebagai foto.
+
+--------------------------------------------------------------
+v1.14  -  8 Desember 2026
+--------------------------------------------------------------
++ Baca XMP dari Lightroom / Aftershoot / Camera Raw:
+  - rating 1-5 = Pick, rating -1 = Reject, label warna
+  - crop & sudut luruskan, termasuk foto portrait
+  - file XMP terpisah (foto.xmp / foto.NEF.xmp) maupun XMP
+    yang tertanam di JPEG
++ XMP dibaca otomatis saat analisis; tombol "XMP" untuk
+  membaca ulang kapan saja (bisa di-undo).
+- Setelan warna Lightroom (exposure dll) TIDAK diimpor.
+
+--------------------------------------------------------------
+v1.13  -  7 Desember 2026
+--------------------------------------------------------------
+* Pas foto memakai RESOLUSI ASLI hasil crop (tidak diperkecil
+  ke 709x945). Rasio dibuat persis (3:4, 2:3).
+* DPI di file dihitung otomatis supaya tetap tercetak tepat
+  3x4 / 2x3 / 4x6 cm.
++ Pilihan "Ukuran file": resolusi asli atau ukuran cetak
+  standar 600 DPI (709x945 untuk 3x4).
+
+--------------------------------------------------------------
+v1.12  -  7 Desember 2026
+--------------------------------------------------------------
+* Jendela tidak lagi "Not Responding": jendela dan
+  pemrosesan foto berjalan di proses terpisah.
++ Foto sebelum/sesudah disiapkan di latar belakang supaya
+  pindah foto terasa cepat.
++ Model AI pemisah background dimuat di latar belakang saat
+  aplikasi dibuka.
++ Tulisan "Memproses..." kalau preview butuh lebih lama.
+
+--------------------------------------------------------------
+v1.11  -  7 Desember 2026
+--------------------------------------------------------------
++ Seragam template (pas foto): pakaian dari satu foto yang
+  rapi dipasang ke foto siswa lain, mengikuti posisi & ukuran
+  wajah. Kepala & leher tetap asli. Slider "Garis potong".
++ Template disimpan sebagai "Template Seragam.png" di folder
+  foto, bisa diedit (mis. hapus papan nama) lalu dimuat ulang.
+! Perbaikan: mask background bisa tertukar antar foto setelah
+  analisis ulang folder yang ditambah file.
+
+--------------------------------------------------------------
+v1.10  -  7 Desember 2026
+--------------------------------------------------------------
++ Aplikasi berjalan tanpa jendela cmd.
++ "Buat shortcut di Desktop (Windows).bat": ikon PilahFoto
+  di Desktop.
++ "Mode debug (Windows).bat" dan file pilahfoto.log untuk
+  melihat pesan error.
++ Mode browser berhenti sendiri setelah tab ditutup.
+
+--------------------------------------------------------------
+v1.9  -  7 Desember 2026
+--------------------------------------------------------------
+! Perbaikan: preview RAW kadang tampil datar/pudar (beda
+  dengan thumbnail) karena peniruan warna kamera gagal.
+  Sekarang ada cara cadangan sehingga tidak gagal lagi.
++ Info status warna kamera di bawah preview.
+
+--------------------------------------------------------------
+v1.8  -  7 Desember 2026
+--------------------------------------------------------------
++ Watermark mode "Penuh": file PNG dipasang seluas foto apa
+  adanya (untuk watermark yang sudah dibuat sesuai rasio
+  foto, mis. bingkai pas foto 3x4 dengan nama sekolah).
+
+--------------------------------------------------------------
+v1.7  -  7 Desember 2026
+--------------------------------------------------------------
+! Perbaikan besar warna RAW (terutama Nikon NEF dengan
+  background merah): kulit tidak lagi pucat, kontras dan
+  warna hitam kembali normal. Warna RAW sekarang dicocokkan
+  piksel demi piksel dengan JPEG kamera.
+
+--------------------------------------------------------------
+v1.6  -  7 Desember 2026
+--------------------------------------------------------------
+* Tampilan 3 kolom: grid | preview | panel edit. Preview
+  selalu terlihat saat panel edit di-scroll.
++ Bar di atas preview: sembunyikan grid (G), foto
+  sebelum/sesudah, nomor urut, Sebelum, layar penuh.
+
+--------------------------------------------------------------
+v1.5  -  7 Desember 2026
+--------------------------------------------------------------
++ Undo / Redo (Ctrl+Z, Ctrl+Shift+Z / Ctrl+Y), termasuk
+  aksi massal.
++ Pilih semua (Ctrl+A), Shift+klik rentang, Ctrl+klik satu-
+  satu, dan bar aksi untuk foto yang dipilih.
++ Luruskan: otomatis berdasarkan mata atau bahu, plus slider
+  Rotasi manual. Tombol Pas Foto otomatis meluruskan mata.
+! Perbaikan auto edit yang membuat foto over exposure:
+  patokan sekarang kecerahan wajah, ada pengaman highlight,
+  white balance dihitung dari wajah & baju.
+
+--------------------------------------------------------------
+v1.4  -  7 Desember 2026
+--------------------------------------------------------------
+* Thumbnail didesain ulang: foto bersih, skor berwarna,
+  keterangan di bawah foto.
++ Thumbnail mode "Hasil edit" (crop, pas foto, background
+  langsung terlihat di grid).
+! Perbaikan: hampir semua foto siswa dianggap "duplikat".
+  Sekarang duplikat = jepretan berurutan, berdekatan waktu,
+  dan wajah orang yang sama.
+* Deteksi wajah lebih teliti (ada percobaan kedua).
+
+--------------------------------------------------------------
+v1.3  -  7 Desember 2026
+--------------------------------------------------------------
+! Perbaikan: warna & bingkai hasil ekspor RAW berbeda dengan
+  preview. Preview dan ekspor kini diproses dengan cara sama.
++ Opsi "RAW: warna seperti JPEG kamera".
++ Tombol Batal untuk ekspor, analisis, dan edit massal.
++ "Terapkan crop ke foto lain": ikuti posisi wajah (ukuran
+  kepala sama di semua foto) atau posisi persis sama.
+
+--------------------------------------------------------------
+v1.2  -  7 Desember 2026
+--------------------------------------------------------------
++ Crop manual dengan pilihan rasio.
++ Watermark teks dan/atau logo PNG (7 posisi atau berulang).
++ Tombol Pas Foto 3x4, 2x3, 4x6 otomatis (ketentuan SNPMB).
++ Ganti warna background (merah, biru, putih, abu, bebas)
+  dengan AI pemisah orang.
++ Tombol "Simpan foto ini".
+
+--------------------------------------------------------------
+v1.1  -  7 Desember 2026
+--------------------------------------------------------------
+! Perbaikan: "Python was not found" di Windows. File .bat
+  sekarang juga mencari Python lewat perintah "py" dan
+  memberi pesan yang jelas.
+
+--------------------------------------------------------------
+v1.0  -  7 Desember 2026  (rilis pertama)
+--------------------------------------------------------------
++ Culling otomatis: skor ketajaman, eksposur, mata tertutup,
+  pengelompokan duplikat/burst, Pick/Reject & rating.
++ Baca JPEG, PNG, TIFF dan RAW (CR2, CR3, NEF, ARW, DNG, RAF,
+  ORF, RW2, dll).
++ Auto edit + slider (eksposur, kontras, highlight,
+  bayangan, suhu, tint, vibrance, saturasi, kejernihan).
++ Belajar gaya edit dari foto hasil editmu.
++ Retouch wajah: haluskan kulit, hapus noda, cerahkan mata.
++ Salin setelan ke foto lain, ekspor JPEG resolusi penuh,
+  tulis rating ke XMP untuk Lightroom.
++ Shortcut keyboard, jendela desktop Windows/Mac.
+
+
+Keterangan:  + fitur baru   * perubahan   ! perbaikan bug
+             - catatan / batasan
