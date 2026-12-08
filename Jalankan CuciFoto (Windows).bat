@@ -49,6 +49,11 @@ if errorlevel 1 (
 if not exist ".venv\Lib\site-packages\rembg" .venv\Scripts\python -m pip install -q "rembg[cpu]"
 if not exist ".venv\Lib\site-packages\pillow_heif" .venv\Scripts\python -m pip install -q pillow-heif
 
+rem shortcut di Start Menu dibuat otomatis kalau belum ada
+if not exist "%APPDATA%\Microsoft\Windows\Start Menu\Programs\CuciFoto.lnk" (
+  powershell -NoProfile -ExecutionPolicy Bypass -File "buat_shortcut.ps1" -Where "Start" >nul 2>&1
+)
+
 rem Jalankan tanpa jendela cmd. Untuk melihat pesan error, jalankan dengan:  "Jalankan CuciFoto (Windows).bat" debug
 if /i "%~3"=="debug" (
   .venv\Scripts\python app.py

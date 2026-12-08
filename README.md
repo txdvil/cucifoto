@@ -1,4 +1,4 @@
-# CuciFoto v1.25
+# CuciFoto v1.26
 
 > "Cuci foto" — istilah lama dari zaman film: mencuci foto di kamar gelap. Aplikasi ini "mencuci" foto RAW mentah menjadi foto jadi.
 
@@ -28,7 +28,7 @@ Kalau jendela tidak muncul, app otomatis terbuka di browser. Bisa juga dipaksa: 
 Sekali saja:
 1. Pasang **Git for Windows** dari https://git-scm.com/download/win (pilihan default).
 2. Jalankan **`Hubungkan ke GitHub (sekali saja).bat`** di folder CuciFoto. Kalau diminta, login dengan akun GitHub yang punya akses ke repo `txdvil/cucifoto`.
-3. Jalankan **`Buat shortcut di Desktop (Windows).bat`**.
+3. Jalankan **`Buat shortcut di Desktop (Windows).bat`**. Shortcut **CuciFoto** dibuat di Desktop dan di **Start Menu**: cari "CuciFoto" lewat tombol Start, klik kanan, lalu pilih *Pin to taskbar* kalau mau disematkan.
 
 Setelah itu, setiap CuciFoto dibuka (lewat shortcut atau file Jalankan), versi terbaru diambil otomatis dari GitHub. Library baru juga dipasang kalau diperlukan. Kalau sedang offline, CuciFoto tetap terbuka dengan versi yang ada.
 

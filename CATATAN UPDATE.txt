@@ -16,6 +16,16 @@ Cara update ke versi baru:
 
 
 --------------------------------------------------------------
+v1.26  -  8 Desember 2026
+--------------------------------------------------------------
++ Shortcut CuciFoto di Start Menu: cari "CuciFoto" lewat
+  tombol Start, dan bisa disematkan ke taskbar (klik kanan ->
+  Pin to taskbar). Dibuat otomatis saat CuciFoto dibuka kalau
+  belum ada.
+* "Buat shortcut di Desktop (Windows).bat" sekarang membuat
+  shortcut di Desktop DAN Start Menu.
+
+--------------------------------------------------------------
 v1.25  -  8 Desember 2026
 --------------------------------------------------------------
 + UPDATE OTOMATIS dari GitHub: setiap CuciFoto dibuka, versi

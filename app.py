@@ -22,7 +22,7 @@ from core import autoedit, background, culling, loader, pasfoto, retouch, waterm
 from core import faces as facedet
 from core import straighten, uniform, xmpimport
 
-VERSION = '1.25'
+VERSION = '1.26'
 BASE = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, static_folder=os.path.join(BASE, 'static'))
 
