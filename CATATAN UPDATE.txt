@@ -16,6 +16,18 @@ Cara update ke versi baru:
 
 
 --------------------------------------------------------------
+v1.27  -  8 Desember 2026
+--------------------------------------------------------------
+! Perbaikan: CuciFoto tidak muncul saat dibuka dari shortcut
+  (Desktop / Start Menu) sejak v1.25. Penyebab: shortcut
+  menjalankan peluncur lewat "cmd /c", dan karena nama file
+  peluncur mengandung tanda kurung "(Windows)", cmd membuang
+  tanda kutipnya sehingga file tidak ditemukan. Error-nya
+  tidak terlihat karena jendela disembunyikan.
++ Peluncur mencatat langkahnya di "peluncur.log" (di folder
+  CuciFoto) untuk melacak masalah saat dibuka dari shortcut.
+
+--------------------------------------------------------------
 v1.26  -  8 Desember 2026
 --------------------------------------------------------------
 + Shortcut CuciFoto di Start Menu: cari "CuciFoto" lewat

@@ -6,6 +6,7 @@ if /i not "%~1"=="_run" (
   exit /b
 )
 cd /d "%~2"
+echo [%date% %time%] peluncur mulai di "%cd%" > peluncur.log
 rem bersihkan file versi lama (nama lama: PilahFoto)
 if exist "Jalankan PilahFoto (Windows).bat" del "Jalankan PilahFoto (Windows).bat" >nul 2>&1
 if exist "Jalankan PilahFoto (Mac).command" del "Jalankan PilahFoto (Mac).command" >nul 2>&1
@@ -23,6 +24,7 @@ py -3.12 --version >nul 2>&1 && set PY=py -3.12
 if not defined PY py -3 --version >nul 2>&1 && set PY=py -3
 if not defined PY python --version >nul 2>&1 && set PY=python
 if not defined PY (
+  echo [%time%] GAGAL: Python tidak ditemukan >> peluncur.log
   echo.
   echo  Python belum terpasang atau tidak ditemukan.
   echo  Install Python 3.12 dari python.org dan centang "Add python.exe to PATH".
@@ -60,5 +62,10 @@ if /i "%~3"=="debug" (
   pause
   exit /b
 )
+if not exist ".venv\Scripts\pythonw.exe" (
+  echo [%time%] GAGAL: .venv belum lengkap >> peluncur.log
+  exit /b 1
+)
+echo [%time%] menjalankan aplikasi >> peluncur.log
 start "" ".venv\Scripts\pythonw.exe" app.py
 exit /b
