@@ -12,10 +12,15 @@ if exist "Jalankan PilahFoto (Windows).bat" del "Jalankan PilahFoto (Windows).ba
 if exist "Jalankan PilahFoto (Mac).command" del "Jalankan PilahFoto (Mac).command" >nul 2>&1
 
 rem ---- update otomatis dari GitHub (kalau folder ini sudah dihubungkan) ----
+rem folder aplikasi disamakan persis dengan GitHub; foto, .venv dan log tidak tersentuh
 if exist .git (
   where git >nul 2>&1 && (
     echo Memeriksa update CuciFoto...
-    git pull --ff-only -q origin main >nul 2>&1
+    git fetch -q origin main >nul 2>&1 && git reset -q --hard origin/main >nul 2>&1 && (
+      echo [%time%] update GitHub OK >> peluncur.log
+    ) || (
+      echo [%time%] update GitHub dilewati ^(offline/gagal^) >> peluncur.log
+    )
   )
 )
 

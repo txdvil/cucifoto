@@ -16,6 +16,18 @@ Cara update ke versi baru:
 
 
 --------------------------------------------------------------
+v1.29  -  11 Desember 2026
+--------------------------------------------------------------
+! Perbaikan: update otomatis dari GitHub diam-diam gagal
+  kalau file di folder CuciFoto pernah ditimpa manual (mis.
+  ekstrak zip versi baru). Versi baru sudah terunduh tapi
+  tidak terpasang. Sekarang folder aplikasi selalu disamakan
+  persis dengan GitHub setiap dibuka. Foto, edit, .venv, dan
+  log tidak tersentuh.
++ Hasil update dicatat di "peluncur.log" ("update GitHub OK"
+  atau "dilewati" kalau offline).
+
+--------------------------------------------------------------
 v1.28  -  11 Desember 2026
 --------------------------------------------------------------
 ! Perbaikan: CuciFoto tidak terbuka sama sekali di Windows

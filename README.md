@@ -1,4 +1,4 @@
-# CuciFoto v1.28
+# CuciFoto v1.29
 
 > "Cuci foto" — istilah lama dari zaman film: mencuci foto di kamar gelap. Aplikasi ini "mencuci" foto RAW mentah menjadi foto jadi.
 
