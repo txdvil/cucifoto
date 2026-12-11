@@ -16,6 +16,20 @@ Cara update ke versi baru:
 
 
 --------------------------------------------------------------
+v1.30  -  11 Desember 2026
+--------------------------------------------------------------
++ Splash screen saat CuciFoto dibuka: logo, nama, versi, dan
+  status loading ("Menyalakan mesin pemroses foto...",
+  "Menyiapkan AI pemisah background...").
+* Tampilan utama baru dimunculkan setelah semuanya siap.
+  Sebelumnya tampilan sudah muncul tapi belum bisa diklik
+  selama beberapa detik, karena model AI pemisah background
+  sedang disiapkan di belakang dan membuat aplikasi tersendat.
+- Splash menunggu paling lama 45 detik (mis. saat model AI
+  diunduh pertama kali); setelah itu tampilan utama tetap
+  dibuka.
+
+--------------------------------------------------------------
 v1.29  -  11 Desember 2026
 --------------------------------------------------------------
 ! Perbaikan: update otomatis dari GitHub diam-diam gagal

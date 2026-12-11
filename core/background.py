@@ -14,6 +14,7 @@ HAS_REMBG = importlib.util.find_spec('rembg') is not None
 rembg = None
 _session = None
 _lock = threading.Lock()
+WARM = threading.Event()  # diset setelah model AI siap (atau gagal / tidak ada)
 
 
 def engine():
@@ -62,8 +63,11 @@ def _grabcut_mask(img_bgr, faces):
 
 
 def warmup():
-    if HAS_REMBG:
-        _rembg_mask(np.full((64, 64, 3), 128, np.uint8))
+    try:
+        if HAS_REMBG:
+            _rembg_mask(np.full((64, 64, 3), 128, np.uint8))
+    finally:
+        WARM.set()
 
 
 def person_mask(img_bgr, faces=None):

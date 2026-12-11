@@ -1,4 +1,4 @@
-# CuciFoto v1.29
+# CuciFoto v1.30
 
 > "Cuci foto" — istilah lama dari zaman film: mencuci foto di kamar gelap. Aplikasi ini "mencuci" foto RAW mentah menjadi foto jadi.
 
@@ -97,6 +97,7 @@ Pekerjaan tersimpan otomatis di subfolder `.pilahfoto` di dalam folder foto, jad
 
 - Jendela aplikasi dan pemrosesan foto berjalan di proses terpisah, jadi jendela tetap responsif walaupun sedang menganalisis atau memproses RAW.
 - Membuka preview foto RAW pertama kali butuh ±1 detik. Foto sebelum dan sesudahnya disiapkan otomatis di latar belakang, jadi pindah foto dengan ← → terasa cepat.
+- Saat dibuka, CuciFoto menampilkan splash screen sampai mesin pemroses dan model AI pemisah background siap (biasanya beberapa detik), jadi tampilan utama langsung bisa diklik.
 - Model AI pemisah background dimuat di latar belakang saat aplikasi dibuka. Pada pemakaian pertama di komputer baru, model diunduh dulu (±170 MB, sekali saja).
 
 ## Tampilan

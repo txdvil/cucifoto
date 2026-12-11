@@ -22,7 +22,7 @@ from core import autoedit, background, culling, loader, pasfoto, retouch, waterm
 from core import faces as facedet
 from core import straighten, uniform, xmpimport
 
-VERSION = '1.29'
+VERSION = '1.30'
 BASE = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, static_folder=os.path.join(BASE, 'static'))
 
@@ -618,6 +618,12 @@ def api_open():
 @app.get('/api/ping')
 def api_ping():
     return 'ok'
+
+
+@app.get('/api/ready')
+def api_ready():
+    """Untuk splash screen: model AI pemisah background sudah siap atau belum."""
+    return jsonify(ready=background.WARM.is_set())
 
 
 PREFETCH = ThreadPoolExecutor(1)
@@ -1346,6 +1352,61 @@ def run_server(port):
     app.run('127.0.0.1', port, threaded=True, use_reloader=False)
 
 
+def _splash_html():
+    import base64
+    try:
+        with open(ICON_PNG, 'rb') as f:
+            icon = 'data:image/png;base64,' + base64.b64encode(f.read()).decode()
+    except Exception:
+        icon = ''
+    return f'''<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{{margin:0;height:100%;background:#17181c;color:#e8e8ea;font-family:"Segoe UI",system-ui,sans-serif;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;user-select:none}}
+.box{{text-align:center}}
+img{{width:132px;height:132px;border-radius:28px;box-shadow:0 10px 40px rgba(0,0,0,.45);animation:b 2.4s ease-in-out infinite}}
+h1{{font-size:30px;font-weight:600;margin:22px 0 4px;letter-spacing:.5px}}
+.v{{color:#8a8c94;font-size:13px}}
+.bar{{width:240px;height:4px;background:#2a2c33;border-radius:4px;margin:28px auto 12px;overflow:hidden}}
+.bar i{{display:block;width:40%;height:100%;background:#f5c518;border-radius:4px;animation:s 1.2s ease-in-out infinite}}
+#msg{{color:#a9abb3;font-size:13px;min-height:18px}}
+@keyframes s{{0%{{transform:translateX(-100%)}}100%{{transform:translateX(250%)}}}}
+@keyframes b{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-6px)}}}}
+</style></head><body><div class="box">
+<img src="{icon}" alt=""><h1>CuciFoto</h1><div class="v">v{VERSION}</div>
+<div class="bar"><i></i></div><div id="msg">Membuka CuciFoto...</div>
+</div></body></html>'''
+
+
+def _boot_window(window, port, url):
+    """Jalan di belakang splash: tunggu server & model AI siap, lalu buka tampilan utama."""
+    import json as _json
+    import urllib.request
+
+    def msg(t):
+        try:
+            window.evaluate_js(f'document.getElementById("msg").textContent = {_json.dumps(t)}')
+        except Exception:
+            pass
+
+    msg('Menyalakan mesin pemroses foto...')
+    _wait_server(port, timeout=60)
+    msg('Menyiapkan AI pemisah background...')
+    t0 = time.time()
+    while time.time() - t0 < 45:  # paling lama 45 detik (mis. model sedang diunduh pertama kali)
+        try:
+            with urllib.request.urlopen(f'http://127.0.0.1:{port}/api/ready', timeout=2) as r:
+                if _json.loads(r.read()).get('ready'):
+                    break
+        except Exception:
+            pass
+        if time.time() - t0 > 15:
+            msg('Menyiapkan AI pemisah background... (pertama kali bisa lebih lama)')
+        time.sleep(0.3)
+    msg('Siap!')
+    print(f'Splash selesai dalam {time.time() - t0:.1f} detik (tunggu AI)')
+    window.load_url(url)
+
+
 def _wait_server(port, timeout=30):
     import urllib.request
     t0 = time.time()
@@ -1378,31 +1439,34 @@ def main():
     else:
         proc = None
         threading.Thread(target=run_server, args=(port,), daemon=True).start()
-    _wait_server(port)
 
     if use_window:
         try:
             _windows_app_id()
-            Api.window = webview.create_window(f'CuciFoto v{VERSION}', url, js_api=Api(), width=1440, height=900,
-                                               min_size=(1000, 650))
+            # jendela langsung muncul dengan splash; tampilan utama dimuat setelah semuanya siap
+            Api.window = webview.create_window(f'CuciFoto v{VERSION}', html=_splash_html(), js_api=Api(),
+                                               width=1440, height=900, min_size=(1000, 650),
+                                               background_color='#17181c')
             try:
                 Api.window.events.shown += _set_window_icon
             except Exception:
                 pass
+            args = (Api.window, port, url)
             if sys.platform.startswith('win'):
                 # Di Windows, parameter icon pywebview membuat jendela crash (System.Drawing.Icon
                 # menolak file ikon). Ikon jendela & taskbar dipasang sendiri lewat _set_window_icon.
-                webview.start()
+                webview.start(_boot_window, args)
             else:
                 try:
-                    webview.start(icon=ICON_PNG)
+                    webview.start(_boot_window, args, icon=ICON_PNG)
                 except TypeError:  # pywebview lama tanpa parameter icon
-                    webview.start()
+                    webview.start(_boot_window, args)
         finally:
             if proc:
                 proc.terminate()  # jendela ditutup -> server ikut berhenti
         return
 
+    _wait_server(port)
     print(f'CuciFoto v{VERSION} berjalan di', url, '(tekan Ctrl+C untuk berhenti)')
     webbrowser.open(url)
     try:
