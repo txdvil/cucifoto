@@ -117,9 +117,7 @@ def load_preview(path, max_side=1600):
 
 def load_full(path):
     if is_raw(path):
-        with rawpy.imread(path) as raw:
-            rgb = raw.postprocess(use_camera_wb=True, output_bps=8, no_auto_bright=False)
-        return cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+        return develop(path, half=False)
     with Image.open(path) as im:
         return _pil_to_bgr(im)
 
@@ -143,10 +141,45 @@ def capture_time(path):
 # Supaya preview == hasil ekspor, keduanya diproses LibRaw, lalu diberi LUT agar warnanya
 # meniru JPEG kamera ("warna seperti kamera").
 
+RAW_FALLBACK = set()  # RAW yang data mentahnya rusak/tidak didukung -> dipakai JPEG tertanamnya
+
+
+def _embedded_jpeg(path):
+    """JPEG yang tertanam di file RAW (biasanya resolusi penuh di Nikon/Sony), atau None."""
+    try:
+        with rawpy.imread(path) as raw:
+            th = raw.extract_thumb()
+            if th.format != rawpy.ThumbFormat.JPEG:
+                return None
+            flip = raw.sizes.flip
+        img = _pil_to_bgr(Image.open(io.BytesIO(th.data)))
+        if flip in (5, 6) and img.shape[1] > img.shape[0]:
+            img = _apply_flip(img, flip)
+        elif flip == 3:
+            img = _apply_flip(img, 3)
+        return img
+    except Exception:
+        return None
+
+
 def develop(path, half=True):
-    with rawpy.imread(path) as raw:
-        rgb = raw.postprocess(use_camera_wb=True, half_size=half, output_bps=8)
-    return cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+    try:
+        with rawpy.imread(path) as raw:
+            rgb = raw.postprocess(use_camera_wb=True, half_size=half, output_bps=8)
+        RAW_FALLBACK.discard(path)
+        return cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+    except rawpy.LibRawError as e:
+        # Data RAW rusak (mis. file tidak tersalin utuh dari kartu) atau format tidak didukung:
+        # pakai JPEG tertanam supaya foto tetap bisa diedit & diekspor.
+        img = _embedded_jpeg(path)
+        if img is None or max(img.shape[:2]) < 1000:
+            raise
+        if path not in RAW_FALLBACK:
+            print(f'RAW tidak bisa dibaca ({e}), pakai JPEG tertanam: {os.path.basename(path)} {img.shape[1]}x{img.shape[0]}')
+            RAW_FALLBACK.add(path)
+        if half:
+            img = cv2.resize(img, (img.shape[1] // 2, img.shape[0] // 2), interpolation=cv2.INTER_AREA)
+        return img
 
 
 def _match_channel(src, ref):

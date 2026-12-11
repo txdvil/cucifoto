@@ -16,6 +16,19 @@ Cara update ke versi baru:
 
 
 --------------------------------------------------------------
+v1.31  -  11 Desember 2026
+--------------------------------------------------------------
+! Perbaikan: preview tertahan "Memproses..." selamanya dan
+  tetap menampilkan foto sebelumnya kalau sebuah foto gagal
+  diproses (mis. TXD_1249.NEF). Sekarang muncul pesan bahwa
+  foto gagal diproses.
++ RAW yang data mentahnya rusak atau tidak didukung (mis.
+  file tidak tersalin utuh dari kartu memori) otomatis
+  memakai JPEG yang tertanam di file RAW itu. Foto tetap bisa
+  diedit, dibuat pas foto, dan diekspor (warna seperti JPEG
+  kamera). Nama file dicatat di cucifoto.log.
+
+--------------------------------------------------------------
 v1.30  -  11 Desember 2026
 --------------------------------------------------------------
 + Splash screen saat CuciFoto dibuka: logo, nama, versi, dan

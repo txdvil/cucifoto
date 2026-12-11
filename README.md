@@ -1,4 +1,4 @@
-# CuciFoto v1.30
+# CuciFoto v1.31
 
 > "Cuci foto" — istilah lama dari zaman film: mencuci foto di kamar gelap. Aplikasi ini "mencuci" foto RAW mentah menjadi foto jadi.
 
@@ -79,7 +79,7 @@ Setelah itu, setiap CuciFoto dibuka (lewat shortcut atau file Jalankan), versi t
 11b. **💾 Simpan foto ini**: ekspor cepat foto yang sedang dibuka saja.
 12. **Ekspor** ke JPEG resolusi penuh. Opsional: tulis rating dan label ke file `.xmp` supaya hasil culling terbaca di Lightroom.
 
-**RAW:** preview dan hasil ekspor diproses dengan cara yang sama, jadi warna dan bingkainya identik. Opsi *Warna seperti JPEG kamera* (di bagian Edit) meniru warna bawaan kamera. Matikan kalau ingin warna RAW netral.
+**RAW:** preview dan hasil ekspor diproses dengan cara yang sama, jadi warna dan bingkainya identik. Kalau data RAW sebuah file rusak atau tidak didukung, CuciFoto otomatis memakai JPEG yang tertanam di file itu (warna kamera, biasanya resolusi penuh), jadi foto tetap bisa diedit dan diekspor. Opsi *Warna seperti JPEG kamera* (di bagian Edit) meniru warna bawaan kamera. Matikan kalau ingin warna RAW netral.
 
 Semua proses (analisis, edit massal, ekspor) bisa dihentikan dengan tombol **✕ Batal** di samping progress bar.
 

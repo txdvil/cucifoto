@@ -599,8 +599,12 @@ function loadPreview(before){
   if(!cur) return;
   const t = ++pvToken, img = new Image();
   $('#spin').style.display = 'block';
+  $('#slow').style.display='none'; $('#slow').textContent = 'Memproses… foto RAW dan model AI pertama kali bisa beberapa detik';
   clearTimeout(window._slowT); window._slowT = setTimeout(()=>{ if(t===pvToken) $('#slow').style.display='block'; }, 1500);
-  img.onerror = () => { if(t===pvToken){ $('#spin').style.display='none'; $('#slow').style.display='none'; } };
+  img.onerror = () => { if(t!==pvToken) return; clearTimeout(window._slowT); $('#spin').style.display='none';
+    $('#pvImg').removeAttribute('src');  // jangan tetap menampilkan foto sebelumnya
+    const sl = $('#slow'); sl.textContent = '⚠ Foto ini gagal diproses. File mungkin rusak (mis. tidak tersalin utuh dari kartu memori). Detail ada di cucifoto.log.';
+    sl.style.display = 'block'; };
   img.onload = () => { if(t!==pvToken) return; $('#pvImg').src = img.src; $('#spin').style.display='none';
     clearTimeout(window._slowT); $('#slow').style.display='none';
     if(cropMode) requestAnimationFrame(setupCropOverlay);
