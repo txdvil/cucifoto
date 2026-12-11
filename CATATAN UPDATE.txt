@@ -16,6 +16,19 @@ Cara update ke versi baru:
 
 
 --------------------------------------------------------------
+v1.28  -  11 Desember 2026
+--------------------------------------------------------------
+! Perbaikan: CuciFoto tidak terbuka sama sekali di Windows
+  (lewat shortcut maupun file Jalankan). Penyebab: ikon PNG
+  dikirim ke pembuat jendela (pywebview), yang di Windows
+  hanya menerima ikon tertentu, sehingga jendela crash
+  ("Argument 'picture' must be a picture that can be used as
+  a Icon"). Ikon jendela & taskbar kini dipasang dengan cara
+  lain.
++ Crash yang mematikan aplikasi tanpa pesan kini juga dicatat
+  di "cucifoto.log".
+
+--------------------------------------------------------------
 v1.27  -  8 Desember 2026
 --------------------------------------------------------------
 ! Perbaikan: CuciFoto tidak muncul saat dibuka dari shortcut

@@ -22,7 +22,7 @@ from core import autoedit, background, culling, loader, pasfoto, retouch, waterm
 from core import faces as facedet
 from core import straighten, uniform, xmpimport
 
-VERSION = '1.27'
+VERSION = '1.28'
 BASE = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, static_folder=os.path.join(BASE, 'static'))
 
@@ -1286,6 +1286,11 @@ def _log_to_file():
         f = open(os.path.join(BASE, 'cucifoto.log'), 'a', encoding='utf-8', buffering=1)
         f.write(f'\n===== {time.strftime("%Y-%m-%d %H:%M:%S")} =====\n')
         sys.stdout = sys.stderr = f
+        try:  # crash yang mematikan proses tanpa pesan juga dicatat
+            import faulthandler
+            faulthandler.enable(f)
+        except Exception:
+            pass
         return True
     return False
 
@@ -1384,10 +1389,15 @@ def main():
                 Api.window.events.shown += _set_window_icon
             except Exception:
                 pass
-            try:
-                webview.start(icon=ICON_PNG)
-            except TypeError:  # pywebview lama tanpa parameter icon
+            if sys.platform.startswith('win'):
+                # Di Windows, parameter icon pywebview membuat jendela crash (System.Drawing.Icon
+                # menolak file ikon). Ikon jendela & taskbar dipasang sendiri lewat _set_window_icon.
                 webview.start()
+            else:
+                try:
+                    webview.start(icon=ICON_PNG)
+                except TypeError:  # pywebview lama tanpa parameter icon
+                    webview.start()
         finally:
             if proc:
                 proc.terminate()  # jendela ditutup -> server ikut berhenti
