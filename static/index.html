@@ -150,6 +150,7 @@ input[type=color]{width:28px;height:26px;border:1px solid var(--line);border-rad
     <button id="bCancel" style="display:none;color:var(--reject)">✕ Batal</button>
     <button id="bOpenOut" style="display:none" title="Buka folder hasil ekspor">📂 Buka folder</button>
     <button id="bWm" title="Atur watermark">💧</button>
+    <button id="bSmall" title="Buat JPG kecil dari banyak foto untuk WhatsApp, web, atau marketplace foto">🗜 Salinan kecil</button>
     <button id="bExport" class="primary">Ekspor</button>
   </header>
   <div class="toolbar">
@@ -420,6 +421,28 @@ input[type=color]{width:28px;height:26px;border:1px solid var(--line);border-rad
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button data-close>Batal</button><button class="primary" id="expGo">Mulai ekspor</button></div>
 </div></div>
 
+<div class="modal" id="mSmall"><div class="box">
+  <h3>🗜 Salinan kecil</h3>
+  <p>JPG ringan untuk WhatsApp, web, atau diunggah ke marketplace foto. Foto asli hanya dibaca, tidak diubah.</p>
+  <div class="row"><input type="text" id="smFolder" placeholder="Kosongkan = subfolder 'Salinan kecil'"><button id="smPick" class="ghost" title="Pilih folder tujuan">📁</button></div>
+  <div class="row" style="margin:6px 0"><label class="info" style="width:70px" for="smScope">Foto</label>
+    <select id="smScope">
+      <option value="all">Semua foto (termasuk Reject)</option>
+      <option value="picks">Semua foto Pick</option>
+      <option value="marked">Foto yang dipilih (Ctrl/Shift+klik)</option>
+    </select></div>
+  <div class="info" id="smWhat" style="margin-bottom:8px"></div>
+  <div class="row" style="margin-top:10px">
+    <label class="info" for="smSize">Ukuran</label>
+    <select id="smSize"><option value="1440">1440px (WhatsApp)</option><option value="2048" selected>2048px (web/IG)</option><option value="3000">3000px (detail lebih tajam)</option></select>
+    <label class="info" for="smQ">Kualitas</label>
+    <select id="smQ"><option value="92">92 (tinggi)</option><option value="85" selected>85</option><option value="75">75 (ringan)</option></select>
+  </div>
+  <label class="switch" style="margin-top:10px"><input type="checkbox" id="smExif" checked> Bawa data EXIF (jam foto, kamera, lensa, lokasi GPS)</label>
+  <label class="switch" style="margin-top:6px"><input type="checkbox" id="smOver"> Timpa salinan yang sudah ada</label>
+  <div class="row" style="justify-content:flex-end;margin-top:14px"><button data-close>Batal</button><button class="primary" id="smGo">Buat salinan</button></div>
+</div></div>
+
 <script>
 const $ = s => document.querySelector(s);
 const SLIDERS = [
@@ -469,7 +492,7 @@ async function refresh(){
   $('#progBar').style.width = p.total ? (100*p.done/p.total)+'%' : (busy?'5%':'0');
   $('#progMsg').textContent = busy ? `${p.message} ${p.done}/${p.total}${p.current ? ' · ' + p.current : ''}` : p.message;
   if(s.folder && !$('#folder').value) $('#folder').value = s.folder;
-  document.querySelectorAll('.toolbar button, #btnOpen, #btnRe, #btnRefresh, #bCropCopy, #bSaveOne, #selbar button, #bExport, #bWm').forEach(b=>b.disabled = busy);
+  document.querySelectorAll('.toolbar button, #btnOpen, #btnRe, #btnRefresh, #bCropCopy, #bSaveOne, #selbar button, #bExport, #bSmall, #bWm').forEach(b=>b.disabled = busy);
   $('#bUndo').disabled = busy || !undoN; $('#bRedo').disabled = busy || !redoN;
   const changed = !busy && lastTask;   // proses baru saja selesai
   lastTask = p.task;
@@ -716,6 +739,32 @@ $('#expGo').onclick = async () => {
   await api('/api/export',{ids, dest:$('#expFolder').value, xmp:$('#expXmp').checked,
     max_side:+$('#expSize').value, quality:+$('#expQ').value});
   $('#mExport').style.display='none'; lastTask='ekspor'; refresh();
+};
+
+// ---------- salinan kecil ----------
+function smIds(){
+  const sc = $('#smScope').value;
+  return sc==='marked' ? [...marked] : sc==='picks' ? pickIds() : items.map(i=>i.id);
+}
+function updateSmWhat(){
+  const ids = new Set(smIds()), ed = items.filter(i=>ids.has(i.id) && i.edited).length;
+  $('#smWhat').textContent = `${ids.size} foto.` + (ed ? ` ${ed} foto sudah diedit: hasil editnya ikut, prosesnya lebih lama.` : '');
+  $('#smGo').disabled = !ids.size;
+}
+$('#smScope').onchange = updateSmWhat;
+$('#smPick').onclick = () => pickInto($('#smFolder'));
+$('#bSmall').onclick = () => {
+  $('#smScope').value = marked.size ? 'marked' : 'all';
+  updateSmWhat(); $('#mSmall').style.display='grid';
+};
+$('#smGo').onclick = async () => {
+  const ids = smIds(); if(!ids.length) return;
+  $('#smGo').disabled = true;
+  try{
+    await api('/api/small', {ids, dest:$('#smFolder').value, max_side:+$('#smSize').value, quality:+$('#smQ').value,
+      exif:$('#smExif').checked, overwrite:$('#smOver').checked});
+    $('#mSmall').style.display='none'; lastTask='salinan'; refresh();
+  } finally { $('#smGo').disabled = false; }
 };
 
 document.addEventListener('keydown', e => {

@@ -16,6 +16,22 @@ Cara update ke versi baru:
 
 
 --------------------------------------------------------------
+v1.32  -  1 Januari 2027
+--------------------------------------------------------------
++ Tombol baru "Salinan kecil": membuat JPG ringan dari banyak
+  foto sekaligus (1440, 2048, atau 3000 px) untuk WhatsApp,
+  web, atau marketplace foto. Foto asli hanya dibaca.
++ Data EXIF tetap ikut: jam foto, kamera, lensa, dan lokasi
+  GPS, termasuk dari RAW Nikon/Canon. Bisa dimatikan.
++ Warna Adobe RGB / Display P3 diubah ke sRGB supaya tidak
+  kusam di web dan HP.
+* Foto yang belum diedit diproses cepat (RAW memakai JPEG
+  tertanam). Foto yang sudah diedit memakai hasil editnya,
+  jadi lebih lama. Watermark ikut kalau aktif.
+- Salinan yang sudah ada dilewati, kecuali "Timpa" dicentang.
+  Folder foto asli tidak bisa dipilih sebagai tujuan.
+
+--------------------------------------------------------------
 v1.31  -  11 Desember 2026
 --------------------------------------------------------------
 ! Perbaikan: preview tertahan "Memproses..." selamanya dan

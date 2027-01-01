@@ -1,4 +1,4 @@
-# CuciFoto v1.31
+# CuciFoto v1.32
 
 > "Cuci foto" — istilah lama dari zaman film: mencuci foto di kamar gelap. Aplikasi ini "mencuci" foto RAW mentah menjadi foto jadi.
 
@@ -141,6 +141,7 @@ core/retouch.py   haluskan kulit, hapus noda, cerahkan mata
 core/background.py pisahkan orang & ganti warna background
 core/pasfoto.py   crop otomatis pas foto 3x4, 2x3, 4x6
 core/watermark.py watermark teks/logo
+core/smallcopy.py salinan kecil (JPG ringan) dengan EXIF tetap terjaga
 core/straighten.py luruskan foto (mata/bahu)
 ```
 

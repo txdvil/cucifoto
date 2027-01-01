@@ -18,11 +18,11 @@ from flask import Flask, Response, jsonify, request, send_from_directory
 import numpy as np
 from PIL import Image
 
-from core import autoedit, background, culling, loader, pasfoto, retouch, watermark
+from core import autoedit, background, culling, loader, pasfoto, retouch, smallcopy, watermark
 from core import faces as facedet
 from core import straighten, uniform, xmpimport
 
-VERSION = '1.31'
+VERSION = '1.32'
 BASE = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, static_folder=os.path.join(BASE, 'static'))
 
@@ -641,7 +641,7 @@ def api_prefetch():
 
         def job(it=it):
             try:
-                if STATE['progress']['task'] != 'ekspor':
+                if STATE['progress']['task'] not in ('ekspor', 'salinan'):
                     base_preview(it)
                     if it.get('bg'):
                         get_mask(it)
@@ -1228,6 +1228,125 @@ def api_export():
         else:
             prog.update(task=None, message=f'Ekspor selesai: {written[0]} foto ke {dest}')
         STATE['last_export'] = {'dest': dest, 'file': last_file[0] if written[0] == 1 else None}
+
+    threading.Thread(target=run, daemon=True).start()
+    return jsonify(ok=True, dest=dest)
+
+
+# ---------------- salinan kecil ----------------
+
+def _mb(n):
+    return f'{n / 1e9:.1f} GB' if n >= 1e9 else f'{n / 1e6:.0f} MB' if n >= 1e7 else f'{n / 1e6:.1f} MB'
+
+
+def small_image(it, max_side):
+    """Gambar kecil (PIL) satu foto: cepat kalau belum diedit, lewat pipeline ekspor kalau sudah."""
+    thumb = None
+    if not it.get('edited'):
+        im, thumb = smallcopy.quick(it['path'], max_side)
+        if im is not None:
+            if STATE['watermark'].get('enabled'):
+                bgr = cv2.cvtColor(np.asarray(im), cv2.COLOR_RGB2BGR)
+                im = Image.fromarray(cv2.cvtColor(watermark.apply(bgr, STATE['watermark']), cv2.COLOR_BGR2RGB))
+            return im, thumb
+    icc = None
+    if loader.is_raw(it['path']):
+        base_preview(it)
+        img = loader.develop(it['path'], half=False)
+    else:
+        img = loader.load_full(it['path'])
+        with Image.open(it['path']) as src:
+            icc = src.info.get('icc_profile') if src.mode == 'RGB' else None
+    out = Image.fromarray(cv2.cvtColor(render(it, img, final=True), cv2.COLOR_BGR2RGB))
+    return smallcopy.to_srgb(smallcopy.shrink(out, max_side), icc), thumb
+
+
+@app.post('/api/small')
+def api_small():
+    """Buat JPG kecil dari banyak foto sekaligus. Foto asli hanya dibaca."""
+    data = request.json or {}
+    if not STATE['folder'] or not STATE['items']:
+        return jsonify(error='Belum ada foto yang dibuka'), 400
+    if STATE['progress']['task']:
+        return jsonify(error='Masih ada proses berjalan'), 409
+    max_side = min(8000, max(320, int(data.get('max_side', 2048))))
+    quality = min(95, max(50, int(data.get('quality', 85))))
+    keep_exif, overwrite = data.get('exif', True), data.get('overwrite', False)
+    dest = data.get('dest', '').strip().strip('"') or os.path.join(STATE['folder'], f'Salinan kecil {max_side}px')
+    try:
+        os.makedirs(dest, exist_ok=True)
+        if os.path.samefile(dest, STATE['folder']):
+            return jsonify(error='Pilih folder lain: folder ini berisi foto asli, bisa tertimpa.'), 400
+    except OSError as e:
+        return jsonify(error=f'Folder tujuan tidak bisa dipakai: {e}'), 400
+    want = set(data.get('ids') or [])
+    items = [it for it in STATE['items'] if it['id'] in want]
+    if not items:
+        return jsonify(error='Tidak ada foto yang dipilih'), 400
+    names = smallcopy.names(STATE['items'])
+    STATE['cancel'] = False
+    STATE['progress'].update(task='salinan', done=0, total=len(items), message='Membuat salinan kecil...', current='')
+
+    def run():
+        prog = STATE['progress']
+        t0 = time.time()
+        res = {'ok': 0, 'skip': 0, 'fail': [], 'src': 0, 'out': 0, 'last': None}
+        heavy = threading.Semaphore(max(1, min(2, WORKERS // 2)))  # foto yang diedit diproses resolusi penuh
+
+        def one(it):
+            if STATE['cancel']:
+                return
+            out = os.path.join(dest, names[it['id']])
+            try:
+                if os.path.exists(out) and not overwrite:
+                    with LOCK:
+                        res['skip'] += 1
+                    return
+                if it.get('edited'):
+                    with heavy:
+                        if STATE['cancel']:
+                            return
+                        im, thumb = small_image(it, max_side)
+                else:
+                    im, thumb = small_image(it, max_side)
+                exif = None
+                if keep_exif:
+                    try:
+                        exif = smallcopy.clean_exif(smallcopy.read_exif(it['path'], thumb), im.size)
+                    except Exception as e:
+                        print('EXIF tidak terbawa', it['name'], e)
+                n = smallcopy.save(im, out, quality, exif)
+                with LOCK:
+                    res['ok'] += 1
+                    res['out'] += n
+                    res['src'] += os.path.getsize(it['path'])
+                    res['last'] = out
+            except Exception as e:
+                print('Gagal membuat salinan kecil', it['name'], e)
+                with LOCK:
+                    res['fail'].append(it['name'])
+            finally:
+                with LOCK:
+                    prog['done'] += 1
+
+        try:
+            with ThreadPoolExecutor(min(8, WORKERS + 1)) as ex:
+                list(ex.map(one, items))
+            dt = time.time() - t0
+            msg = f"{res['ok']} salinan kecil dalam {dt:.0f} dtk" if dt < 90 else f"{res['ok']} salinan kecil dalam {dt / 60:.1f} mnt"
+            if res['ok']:
+                msg += f" ({_mb(res['src'])} → {_mb(res['out'])})"
+            if res['skip']:
+                msg += f" · {res['skip']} sudah ada, dilewati"
+            if res['fail']:
+                msg += f" · {len(res['fail'])} gagal: {', '.join(res['fail'][:3])}"
+            if STATE['cancel']:
+                msg = 'Dibatalkan — ' + msg
+            STATE['last_export'] = {'dest': dest, 'file': res['last'] if res['ok'] == 1 else None}
+        except Exception as e:
+            print('Salinan kecil gagal', e)
+            msg = f'Salinan kecil gagal: {e}'
+        prog.update(task=None, message=msg)
 
     threading.Thread(target=run, daemon=True).start()
     return jsonify(ok=True, dest=dest)
